@@ -1,0 +1,139 @@
+/* Experience timeline (components/timeline.rs): a vertical line joining a
+   dot for each job. The dot fills in while the job is open; a current job's
+   dot has an accent ring. */
+
+.timeline {
+  /* Dot size, and how far down its entry the dot sits (lines it up with
+     the middle of the title's first line) */
+  --dot-size: 1.25rem;
+  --dot-top: 0.15rem;
+  --line-width: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-entry {
+  position: relative;
+  padding: 0 0 2rem calc(var(--dot-size) + 1.25rem);
+}
+
+.timeline-entry:last-child {
+  padding-bottom: 0;
+}
+
+/* The line: from each dot down to the next one (none below the last) */
+.timeline-entry:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--dot-top);
+  bottom: calc(-1 * var(--dot-top));
+  left: calc((var(--dot-size) - var(--line-width)) / 2);
+  width: var(--line-width);
+  background-color: var(--color-border);
+}
+
+.timeline-dot {
+  position: absolute;
+  z-index: 1;
+  top: var(--dot-top);
+  left: 0;
+  box-sizing: border-box;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: var(--line-width) solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-background);
+  transition: background-color 200ms ease;
+}
+
+.timeline-entry.current .timeline-dot {
+  border-color: var(--color-accent);
+}
+
+.timeline-entry.open .timeline-dot {
+  background-color: var(--color-accent);
+}
+
+/* The header (title, company, dates) is one big click target: the title
+   button's ::after stretches over it, as on the post cards. */
+.timeline-header {
+  position: relative;
+}
+
+.timeline-header h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.timeline-header button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-header button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.timeline-header button:focus-visible {
+  outline: none;
+}
+
+.timeline-header:has(button:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 0.5rem;
+  border-radius: 2px;
+}
+
+.timeline-header:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Company, dates, location */
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.timeline-company {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.timeline .expand-body-inner > .prose {
+  margin-top: 0.75rem;
+}
+
+/* Section headings in a description sit under the job title, which is
+   smaller than a post's, so they're smaller too */
+.timeline .prose h3 {
+  margin-top: 1.25em;
+  font-size: 1.05rem;
+}
+
+/* Each job is an item of the timeline's list, so browsers would style a
+   list in its description as a nested one (hollow bullets) */
+.timeline .prose ul {
+  list-style-type: disc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-dot {
+    transition: none;
+  }
+}

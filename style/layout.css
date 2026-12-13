@@ -48,3 +48,19 @@
   margin: 0;
   font-size: 1.75rem;
 }
+
+/* A page's heading with its buttons (Filter, Skills) beside it, and the
+   panels they open just below, kept close together */
+.page-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}

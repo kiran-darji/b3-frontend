@@ -1,0 +1,41 @@
+/* A pill-shaped button beside a page's heading (Filter on Posts, Skills on
+   Experience) and the tinted panel it opens below. */
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pill-button:hover,
+.pill-button[aria-expanded="true"] {
+  background-color: var(--color-tint);
+}
+
+.pill-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pill-icon {
+  width: 1em;
+  height: 1em;
+  fill: var(--color-accent);
+}
+
+.panel {
+  padding: 1.25rem 1.5rem;
+  border-radius: 8px;
+  background-color: var(--color-tint);
+}
+
+.panel[hidden] {
+  display: none;
+}

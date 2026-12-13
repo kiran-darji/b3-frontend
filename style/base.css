@@ -64,3 +64,11 @@ a {
   white-space: nowrap;
   border: 0;
 }
+
+/* "Draft" marker on posts and jobs that only appear in `just serve` */
+.draft-badge {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+}

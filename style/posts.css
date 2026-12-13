@@ -1,21 +1,5 @@
-/* Posts page: heading row, expandable post cards, date, tags, draft badge. */
-
-/* --------------------------------------------------------------- heading */
-
-/* The heading, chips and panel sit close together, not spaced like posts */
-.posts-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.posts-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
+/* Posts page: expandable post cards, date, tags. The heading row is in
+   layout.css (.page-header). */
 
 /* ------------------------------------------------------ expandable cards */
 
@@ -87,31 +71,14 @@
   margin: 0;
 }
 
-/* Body: collapsed to zero height, grows to fit when open. Animating the grid
-   row from 0fr to 1fr slides it open without knowing its height. */
-.post-body {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 250ms ease;
-}
-
-.post-card.open .post-body {
-  grid-template-rows: 1fr;
-}
-
-.post-body-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.post-body-inner > .prose {
+/* The body's open/close animation is in expand.css */
+.post-card .expand-body-inner > .prose {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
   border-top: 2px solid var(--color-border);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-body,
   .post-toggle-icon::before {
     transition: none;
   }
@@ -119,7 +86,7 @@
 
 /* ------------------------------------------------------- post details */
 
-/* Date, tags and draft marker */
+/* Date, tags and draft marker (.draft-badge, in base.css) */
 .post-meta {
   display: flex;
   flex-wrap: wrap;
@@ -132,11 +99,4 @@
 
 .post-tag::before {
   content: "#";
-}
-
-.post-draft {
-  padding: 0 0.5rem;
-  border: 2px solid var(--color-accent);
-  border-radius: 999px;
-  color: var(--color-text);
 }

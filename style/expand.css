@@ -1,0 +1,24 @@
+/* Expanding bodies (components/expanding_body.rs), used by post cards and
+   timeline jobs: collapsed to zero height, grown to fit when open. Animating
+   the grid row from 0fr to 1fr slides it open without knowing its height. */
+
+.expand-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.expand-body.open {
+  grid-template-rows: 1fr;
+}
+
+.expand-body-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expand-body {
+    transition: none;
+  }
+}

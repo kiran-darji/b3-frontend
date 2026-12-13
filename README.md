@@ -31,8 +31,8 @@ Cargo.toml              # package metadata + dependencies
 index.html              # trunk entry point: links the wasm, CSS and assets
 Trunk.toml              # trunk build/serve settings
 style/                  # stylesheets, one per area, linked in order in index.html:
-                        #   base, layout, banner, profile, card, posts, filters,
-                        #   calendar, prose
+                        #   base, layout, banner, profile, card, expand, panel,
+                        #   posts, filters, calendar, timeline, skills, prose
 public/                 # static files copied to dist/public/ as-is
 src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
@@ -44,8 +44,12 @@ src/pages/              # one module per route (home, posts, not found)
 src/posts.rs            # Post type + the generated list of posts
 src/filter.rs           # filtering posts by date and tags (logic, tested)
 src/dates.rs            # Date type and calendar arithmetic (tested)
-build.rs                # turns content/posts/*.md into Rust data at build time
+src/jobs.rs             # Job type + the generated list of jobs
+src/skills.rs           # the skills on the Experience page (edit here)
+build/                  # build script: turns content/ into Rust data at build time
+                        #   (content.rs shared, posts.rs, jobs.rs)
 content/posts/          # blog posts, one Markdown file each
+content/jobs/           # jobs for the Experience page, one Markdown file each
 ```
 
 To change what the site says (name, bio, links), edit `src/site.rs`.
@@ -74,7 +78,7 @@ tags = ["electronics"]       # optional; lowercase letters, digits and hyphens
 draft = true                 # optional: shown in `just serve`, left out of releases
 +++
 
-The body, in Markdown. Start sections at `##`: build.rs shifts headings down a
+The body, in Markdown. Start sections at `##`: the build shifts headings down a
 level (`##` becomes <h3>) so they sit under the post's title.
 ```
 
@@ -83,10 +87,40 @@ level (`##` becomes <h3>) so they sit under the post's title.
 - **Preview**: `just serve` rebuilds when a post changes, drafts included.
 - **Publish**: set `draft = false` (or remove it) and release as usual.
 
-`build.rs` renders the Markdown to HTML when the site is built, so the browser
-downloads finished HTML and no Markdown parser. A malformed post (bad header,
-or a file name that doesn't match its date) fails the build with its path.
-`content/posts/2026-12-13-first-post.md` is a working example to copy.
+The build script (`build/`) renders the Markdown to HTML when the site is
+built, so the browser downloads finished HTML and no Markdown parser. A
+malformed post (bad header, or a file name that doesn't match its date) fails
+the build with its path. `content/posts/2026-12-13-first-post.md` is a working
+example to copy.
+
+## Adding a job
+
+Each job on the Experience page is one Markdown file in `content/jobs/`,
+named `<slug>.md` (lowercase letters, digits and hyphens). They're shown as
+on a CV: current jobs first, then by end month, most recent first. Start the file with a TOML header between
+`+++` lines:
+
+```markdown
++++
+title = "Data Scientist"
+company = "Company name"
+location = "City, Country"   # optional
+start = "2022-03"            # year and month
+end = "2024-01"              # optional: leave out for a current job ("Present")
+draft = true                 # optional: shown in `just serve`, left out of releases
++++
+
+What the role involved, in Markdown: responsibilities, projects, tools.
+```
+
+The title, company and dates are shown on the timeline; clicking a job
+expands the body underneath. A malformed job (bad header, a month that isn't
+`YYYY-MM`, or an end before the start) fails the build with its path.
+Education goes here too: a degree is a job with the university as the
+`company`.
+
+The **Skills** button beside the Experience heading opens a panel listing
+skills by group. Edit them in `src/skills.rs`.
 
 ## Deployment
 
