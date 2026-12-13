@@ -1,5 +1,38 @@
+/* Colour palette */
+:root {
+  --air-force-blue: #658e9c;
+  --evergreen: #041b15;
+  --beige: #efefd0;
+  --vibrant-coral: #eb5e55;
+  --espresso: #4c2719;
+
+  /* Roles: use these in components rather than the raw colours */
+  --color-background: var(--beige);
+  --color-text: var(--evergreen);
+  --color-border: var(--evergreen);
+}
+
+/* Any element given a border gets the border colour by default */
+*,
+*::before,
+*::after {
+  border-color: var(--color-border);
+}
+
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
   padding: 2rem;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
 }
