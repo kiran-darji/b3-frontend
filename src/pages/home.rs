@@ -8,7 +8,7 @@ pub fn Home() -> impl IntoView {
     view! {
         <section class="column">
             <article class="card">
-                <h2>"Welcome"</h2>
+                <h1>"Welcome"</h1>
                 <p>
                     "Hi, I'm Kiran. By day I work on AI/ML, data science and optimisation in the energy sector."
                 </p>
