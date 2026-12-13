@@ -8,6 +8,7 @@ use leptos_router::components::{Route, Router, Routes};
 use leptos_router::path;
 
 use components::banner::Banner;
+use components::profile::Profile;
 use pages::home::Home;
 
 /// Full site name, shown in the banner.
@@ -33,11 +34,14 @@ pub fn App() -> impl IntoView {
         <Router>
             <div class="site">
                 <Banner />
-                <main class="content">
-                    <Routes fallback=|| view! { <p>"Page not found."</p> }>
-                        <Route path=path!("/") view=Home />
-                    </Routes>
-                </main>
+                <div class="layout">
+                    <Profile />
+                    <main class="content">
+                        <Routes fallback=|| view! { <p>"Page not found."</p> }>
+                            <Route path=path!("/") view=Home />
+                        </Routes>
+                    </main>
+                </div>
             </div>
         </Router>
     }
