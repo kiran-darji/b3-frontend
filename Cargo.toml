@@ -1,5 +1,5 @@
 [package]
-name = "bbb-frontend"
+name = "b3-frontend"
 version = "0.1.0"
 edition = "2024"
 description = "Add your description here"
@@ -8,12 +8,12 @@ publish = false
 
 # Library crate: src/lib.rs (all logic lives here, so it is testable).
 [lib]
-name = "bbb_frontend"
+name = "b3_frontend"
 path = "src/lib.rs"
 
 # Binary crate: src/main.rs mounts the app; trunk compiles it to wasm.
 [[bin]]
-name = "bbb-frontend"
+name = "b3-frontend"
 path = "src/main.rs"
 
 # Runtime dependencies: `cargo add <crate>`

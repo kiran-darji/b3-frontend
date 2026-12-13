@@ -1,4 +1,4 @@
-# bbb-frontend
+# b3-frontend
 
 ## Development
 

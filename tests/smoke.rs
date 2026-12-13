@@ -3,5 +3,5 @@
 
 #[test]
 fn greeting_mentions_project() {
-    assert!(bbb_frontend::greeting().contains("bbb-frontend"));
+    assert!(b3_frontend::greeting().contains("b3-frontend"));
 }

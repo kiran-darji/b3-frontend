@@ -1,4 +1,4 @@
-//! bbb-frontend
+//! b3-frontend
 
 use leptos::prelude::*;
 
@@ -20,7 +20,7 @@ pub fn App() -> impl IntoView {
 /// Returns the page heading.
 #[must_use]
 pub fn greeting() -> String {
-    "Hello from bbb-frontend!".to_string()
+    "Hello from b3-frontend!".to_string()
 }
 
 #[cfg(test)]
@@ -29,6 +29,6 @@ mod tests {
 
     #[test]
     fn greeting_mentions_project() {
-        assert!(greeting().contains("bbb-frontend"));
+        assert!(greeting().contains("b3-frontend"));
     }
 }
