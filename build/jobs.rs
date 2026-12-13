@@ -24,6 +24,13 @@ struct FrontMatter {
     /// `"YYYY-MM"`; left out for a current job.
     #[serde(default)]
     end: Option<String>,
+    /// The file name (without `.md`) of the main-line job this one ran
+    /// alongside; it's drawn on a branch off the timeline's main line.
+    #[serde(default)]
+    alongside: Option<String>,
+    /// Short tags such as "placement" or "voluntary".
+    #[serde(default)]
+    labels: Vec<String>,
     #[serde(default)]
     draft: bool,
 }
@@ -38,22 +45,25 @@ struct Job {
     location: Option<String>,
     start: YearMonth,
     end: Option<YearMonth>,
+    alongside: Option<String>,
+    labels: Vec<String>,
     draft: bool,
     html: String,
 }
 
 /// Write `jobs.rs`: current jobs first, then by end month, most recent
-/// first (as on a CV); ties by start month, then by slug.
+/// first (as on a CV); ties put main-line jobs before branches, then the
+/// latest start, then by slug.
 pub fn build(include_drafts: bool, out_dir: &Path) {
     let mut jobs: Vec<Job> = content::load(DIR, parse)
         .into_iter()
         .filter(|job| include_drafts || !job.draft)
         .collect();
-    // A current job ends after any month.
-    let end = |job: &Job| job.end.unwrap_or((i32::MAX, 12));
+    check_alongside(&jobs);
     jobs.sort_by(|a, b| {
         end(b)
             .cmp(&end(a))
+            .then_with(|| a.alongside.is_some().cmp(&b.alongside.is_some()))
             .then_with(|| b.start.cmp(&a.start))
             .then_with(|| a.slug.cmp(&b.slug))
     });
@@ -74,6 +84,9 @@ fn parse(path: &Path) -> Result<Job, String> {
     if end.is_some_and(|end| end < start) {
         return Err("`end` is before `start`".into());
     }
+    for label in &meta.labels {
+        content::check_name("label", label)?;
+    }
 
     Ok(Job {
         slug: slug.to_owned(),
@@ -82,9 +95,35 @@ fn parse(path: &Path) -> Result<Job, String> {
         location: meta.location,
         start,
         end,
+        alongside: meta.alongside,
+        labels: meta.labels,
         draft: meta.draft,
         html: content::markdown_to_html(&body),
     })
+}
+
+/// The month a job ended; a current job ends after any month.
+fn end(job: &Job) -> YearMonth {
+    job.end.unwrap_or((i32::MAX, 12))
+}
+
+/// Each `alongside` must name a main-line job (not another branch) whose
+/// dates cover this job's. Fails the build with the file's path if not.
+fn check_alongside(jobs: &[Job]) {
+    for job in jobs {
+        let Some(name) = &job.alongside else { continue };
+        let fail =
+            |why: &str| -> ! { panic!("{DIR}/{}.md: `alongside = \"{name}\"` {why}", job.slug) };
+        let Some(main) = jobs.iter().find(|other| &other.slug == name) else {
+            fail("doesn't name a job in this folder")
+        };
+        if main.alongside.is_some() {
+            fail("names a job that is itself alongside another");
+        }
+        if job.start < main.start || end(job) > end(main) {
+            fail("names a job whose dates don't cover this one's");
+        }
+    }
 }
 
 /// `"2024-03"` → `(2024, 3)`.
@@ -113,14 +152,21 @@ fn generate(jobs: &[Job]) -> String {
         let end = job
             .end
             .map_or_else(|| "None".to_owned(), |end| format!("Some({})", month(end)));
+        let labels: Vec<String> = job
+            .labels
+            .iter()
+            .map(|label| format!("{label:?}"))
+            .collect();
         writeln!(
             out,
-            "    Job {{ slug: {:?}, title: {:?}, company: {:?}, location: {:?}, start: {}, end: {end}, draft: {}, html: {:?} }},",
+            "    Job {{ slug: {:?}, title: {:?}, company: {:?}, location: {:?}, start: {}, end: {end}, alongside: {:?}, labels: &[{}], draft: {}, html: {:?} }},",
             job.slug,
             job.title,
             job.company,
             job.location.as_deref(),
             month(job.start),
+            job.alongside.as_deref(),
+            labels.join(", "),
             job.draft,
             job.html,
         )

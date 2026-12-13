@@ -15,6 +15,11 @@ pub struct Job {
     pub start: Month,
     /// `None` for a current job.
     pub end: Option<Month>,
+    /// The slug of the main-line job this one ran alongside: it's drawn on
+    /// a branch off the timeline's main line.
+    pub alongside: Option<&'static str>,
+    /// Short tags such as "placement" or "voluntary".
+    pub labels: &'static [&'static str],
     /// Drafts only exist in debug builds (`just serve`).
     pub draft: bool,
     pub html: &'static str,
@@ -47,6 +52,8 @@ mod tests {
             location: None,
             start,
             end,
+            alongside: None,
+            labels: &[],
             draft: false,
             html: "",
         }
@@ -55,13 +62,20 @@ mod tests {
     #[test]
     fn most_recent_first_and_ends_after_starts() {
         // A current job ends after any month.
-        let order = |job: &Job| (job.end.is_none(), job.end, job.start);
-        assert!(
-            JOBS.windows(2)
-                .all(|pair| order(&pair[0]) >= order(&pair[1]))
-        );
+        let end = |job: &Job| (job.end.is_none(), job.end);
+        assert!(JOBS.windows(2).all(|pair| end(&pair[0]) >= end(&pair[1])));
         for job in JOBS {
             assert!(job.end.is_none_or(|end| end >= job.start), "{}", job.slug);
+        }
+    }
+
+    #[test]
+    fn branches_come_after_their_main_job() {
+        for (index, job) in JOBS.iter().enumerate() {
+            if let Some(main) = job.alongside {
+                let main = JOBS.iter().position(|other| other.slug == main);
+                assert!(main.is_some_and(|main| main < index), "{}", job.slug);
+            }
         }
     }
 

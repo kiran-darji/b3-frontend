@@ -6,6 +6,7 @@
 //! - `pages`: one module per route
 //! - `posts`: blog posts, generated from `content/posts/` by `build/`
 //! - `jobs`: job history, generated from `content/jobs/` by `build/`
+//! - `graph`: lays out the Experience timeline's branches (tested)
 //! - `skills`: the skills on the Experience page
 //! - `filter`: filtering posts by date and tags
 //! - `dates`: the `Date` type and calendar arithmetic
@@ -14,6 +15,7 @@ pub mod app;
 pub mod components;
 pub mod dates;
 pub mod filter;
+pub mod graph;
 pub mod jobs;
 pub mod pages;
 pub mod posts;

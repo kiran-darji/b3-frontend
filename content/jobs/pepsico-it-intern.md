@@ -4,6 +4,8 @@ company = "PepsiCo"
 location = "Reading"
 start = "2021-07"
 end = "2022-07"
+alongside = "manchester-bsc"
+labels = ["placement"]
 +++
 
 - Built Power BI analytics for European sales managers.

@@ -1,32 +1,61 @@
-//! The Experience page's timeline: a vertical line with a dot for each job.
-//! Clicking a job expands it in place to show its description.
+//! The Experience page's timeline: a vertical line with a dot for each job,
+//! and git-style branches for jobs that ran alongside another. Clicking a
+//! job expands it in place to show its description.
 
 use leptos::prelude::*;
 
 use crate::components::expanding_body::ExpandingBody;
+use crate::graph::{self, Curve, From, Line, Part, Row, Span, To};
 use crate::jobs::Job;
 
-/// The jobs in the order given (the most recent first), joined by a line.
+/// The jobs in the order given (the most recent first), joined by lines
+/// laid out by [`graph::layout`].
 #[component]
 pub fn Timeline(jobs: &'static [Job]) -> impl IntoView {
+    let spans: Vec<Span> = jobs
+        .iter()
+        .map(|job| Span {
+            branch: job.alongside.is_some(),
+            start: job.start,
+            end: job.end,
+        })
+        .collect();
+    let layout = graph::layout(&spans);
     view! {
-        <ol class="timeline">
-            {jobs.iter().map(|job| view! { <TimelineEntry job=job /> }).collect_view()}
+        <ol class="timeline" style=format!("--lanes: {}", layout.lanes)>
+            {jobs
+                .iter()
+                .zip(layout.rows)
+                .map(|(job, row)| view! { <TimelineEntry job=job row=row /> })
+                .collect_view()}
         </ol>
     }
 }
 
-/// One job: a dot on the line, then the title, company and dates. Clicking
-/// anywhere on those toggles the description. The dot fills in while it's
-/// open; a current job's dot has an accent ring.
+/// One job: its dot and the lines and curves through its row, then the
+/// title, company and dates. Clicking anywhere on those toggles the
+/// description. The dot fills in while it's open; a current job's dot has
+/// an accent ring.
 #[component]
-fn TimelineEntry(job: &'static Job) -> impl IntoView {
+fn TimelineEntry(job: &'static Job, row: Row) -> impl IntoView {
     let (is_open, set_open) = signal(false);
     let id = format!("job_{}", job.slug);
     let body_id = format!("{id}_body");
 
     view! {
-        <li class="timeline-entry" id=id class:open=is_open class:current=job.end.is_none()>
+        <li
+            class="timeline-entry"
+            id=id
+            class:open=is_open
+            class:current=job.end.is_none()
+            class:branch=job.alongside.is_some()
+            class:uses-gap=row.uses_gap()
+            style=format!("--lane: {}", row.lane)
+        >
+            <span class="timeline-graph" aria-hidden="true">
+                {row.lines.iter().map(|&line| line_view(line)).collect_view()}
+                {row.curves.iter().map(|&curve| curve_view(curve)).collect_view()}
+            </span>
             <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-header">
                 <h2>
@@ -43,10 +72,65 @@ fn TimelineEntry(job: &'static Job) -> impl IntoView {
                     <span class="timeline-company">{job.company}</span>
                     <span>{job.dates()}</span>
                     {job.location.map(|location| view! { <span>{location}</span> })}
+                    {job
+                        .labels
+                        .iter()
+                        .map(|label| view! { <span class="timeline-label">{*label}</span> })
+                        .collect_view()}
                     {job.draft.then(|| view! { <span class="draft-badge">"Draft"</span> })}
                 </p>
             </div>
             <ExpandingBody id=body_id open=is_open.into() html=job.html />
         </li>
+    }
+}
+
+/// A straight piece of a lane, placed by its classes (see timeline.css).
+fn line_view(line: Line) -> impl IntoView {
+    let from = match line.from {
+        From::Top => "from-top",
+        From::Dot => "from-dot",
+    };
+    let to = match line.to {
+        To::Dot => "to-dot",
+        To::Gap => "to-gap",
+        To::Bottom => "to-bottom",
+    };
+    let branch = line.lane > 0;
+    view! {
+        <span
+            class=format!("timeline-line {from} {to}")
+            class:branch=branch
+            style=format!("--lane: {}", line.lane)
+        ></span>
+    }
+}
+
+/// A curve between two lanes in the gap below a row. The SVG is stretched
+/// to fit the gap; the stroke keeps its width.
+fn curve_view(curve: Curve) -> impl IntoView {
+    let (x1, x2) = if curve.from < curve.to {
+        (0, 1)
+    } else {
+        (1, 0)
+    };
+    let part = match curve.part {
+        Part::Whole => "whole",
+        Part::Top => "top-half",
+        Part::Bottom => "bottom-half",
+    };
+    view! {
+        <svg
+            class=format!("timeline-curve {part}")
+            style=format!(
+                "--from: {}; --to: {}",
+                curve.from.min(curve.to),
+                curve.from.max(curve.to),
+            )
+            viewBox="0 0 1 1"
+            preserveAspectRatio="none"
+        >
+            <path d=format!("M {x1} 0 C {x1} 0.6 {x2} 0.4 {x2} 1") />
+        </svg>
     }
 }

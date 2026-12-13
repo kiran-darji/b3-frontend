@@ -45,6 +45,7 @@ src/posts.rs            # Post type + the generated list of posts
 src/filter.rs           # filtering posts by date and tags (logic, tested)
 src/dates.rs            # Date type and calendar arithmetic (tested)
 src/jobs.rs             # Job type + the generated list of jobs
+src/graph.rs            # lays out the timeline's branches (tested)
 src/skills.rs           # the skills on the Experience page (edit here)
 build/                  # build script: turns content/ into Rust data at build time
                         #   (content.rs shared, posts.rs, jobs.rs)
@@ -107,6 +108,8 @@ company = "Company name"
 location = "City, Country"   # optional
 start = "2022-03"            # year and month
 end = "2024-01"              # optional: leave out for a current job ("Present")
+alongside = "other-job"      # optional: ran alongside the job in other-job.md
+labels = ["part-time"]       # optional: small tags, e.g. placement, voluntary
 draft = true                 # optional: shown in `just serve`, left out of releases
 +++
 
@@ -118,6 +121,14 @@ expands the body underneath. A malformed job (bad header, a month that isn't
 `YYYY-MM`, or an end before the start) fails the build with its path.
 Education goes here too: a degree is a job with the university as the
 `company`.
+
+A job with `alongside` is drawn as a branch off the timeline's main line,
+like a git branch: the branch runs beside every job it overlapped, splitting
+off where it started and joining back where it ended. It must name a job
+that isn't itself a branch and whose dates cover its own, or the build
+fails. Jobs without `alongside` share the main line. If one branch ends
+just before the next begins, they share a lane: the first joins back, then
+the next splits off.
 
 The **Skills** button beside the Experience heading opens a panel listing
 skills by group. Edit them in `src/skills.rs`.

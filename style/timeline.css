@@ -1,43 +1,109 @@
 /* Experience timeline (components/timeline.rs): a vertical line joining a
-   dot for each job. The dot fills in while the job is open; a current job's
-   dot has an accent ring. */
+   dot for each job, with git-style branches to the right for jobs that ran
+   alongside another. src/graph.rs works out, row by row, which lanes have
+   a line and where curves join and split; this places them. The dot fills
+   in while the job is open; a current job's dot has an accent ring. */
 
 .timeline {
-  /* Dot size, and how far down its entry the dot sits (lines it up with
-     the middle of the title's first line) */
+  /* Dot size; how far down its entry the dot sits (lines it up with the
+     middle of the title's first line); the gap below each entry, where
+     branches curve; the distance between lanes. --lanes is set inline. */
   --dot-size: 1.25rem;
   --dot-top: 0.15rem;
+  --dot-middle: calc(var(--dot-top) + var(--dot-size) / 2);
+  --gap: 2rem;
+  --lane-step: 1.5rem;
   --line-width: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Text starts after the widest row's lanes, so all titles line up */
 .timeline-entry {
   position: relative;
-  padding: 0 0 2rem calc(var(--dot-size) + 1.25rem);
+  padding: 0 0 var(--gap)
+    calc((var(--lanes) - 1) * var(--lane-step) + var(--dot-size) + 1.25rem);
 }
 
-.timeline-entry:last-child {
+.timeline-entry:last-child:not(.uses-gap) {
   padding-bottom: 0;
 }
 
-/* The line: from each dot down to the next one (none below the last) */
-.timeline-entry:not(:last-child)::before {
-  content: "";
+/* ---------------------------------------------------------------- graph */
+
+.timeline-graph {
   position: absolute;
-  top: var(--dot-top);
-  bottom: calc(-1 * var(--dot-top));
-  left: calc((var(--dot-size) - var(--line-width)) / 2);
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Straight pieces, centred on their lane (--lane), from the top of the
+   row or the dot, to the dot, the start of the gap or the bottom */
+.timeline-line {
+  position: absolute;
+  left: calc(var(--lane) * var(--lane-step) + (var(--dot-size) - var(--line-width)) / 2);
   width: var(--line-width);
   background-color: var(--color-border);
+}
+
+.timeline-line.from-top {
+  top: 0;
+}
+
+.timeline-line.from-dot {
+  top: var(--dot-middle);
+}
+
+.timeline-line.to-bottom {
+  bottom: 0;
+}
+
+.timeline-line.to-gap {
+  bottom: var(--gap);
+}
+
+.timeline-line.to-dot {
+  height: var(--dot-middle);
+}
+
+/* Curves fill the gap below the row (or half of it, when a branch splits
+   off just after another joins), between lanes --from and --to */
+.timeline-curve {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--from) * var(--lane-step) + var(--dot-size) / 2);
+  width: calc((var(--to) - var(--from)) * var(--lane-step));
+  height: var(--gap);
+  overflow: visible;
+}
+
+.timeline-curve.top-half {
+  bottom: calc(var(--gap) / 2);
+  height: calc(var(--gap) / 2);
+}
+
+.timeline-curve.bottom-half {
+  height: calc(var(--gap) / 2);
+}
+
+.timeline-curve path {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: var(--line-width);
+  vector-effect: non-scaling-stroke;
+}
+
+/* Branches are drawn more quietly than the main line */
+.timeline-line.branch {
+  background-color: var(--color-muted);
 }
 
 .timeline-dot {
   position: absolute;
   z-index: 1;
   top: var(--dot-top);
-  left: 0;
+  left: calc(var(--lane) * var(--lane-step));
   box-sizing: border-box;
   width: var(--dot-size);
   height: var(--dot-size);
@@ -45,6 +111,10 @@
   border-radius: 50%;
   background-color: var(--color-background);
   transition: background-color 200ms ease;
+}
+
+.timeline-entry.branch .timeline-dot {
+  border-color: var(--color-muted);
 }
 
 .timeline-entry.current .timeline-dot {
@@ -108,6 +178,14 @@
   gap: 0.25rem 0.75rem;
   margin: 0;
   color: var(--color-muted);
+}
+
+/* "placement", "voluntary" */
+.timeline-label {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-muted);
+  border-radius: 999px;
+  font-size: 0.85rem;
 }
 
 .timeline-company {

@@ -5,8 +5,8 @@ location = "London"
 start = "2024-06"
 +++
 
-From February to September 2025 I worked as a Cloud Engineer (below), then
-returned to this role.
+From February to September 2025 I moved temporarily to a Cloud Engineer
+role (below), then returned to this one.
 
 ## Agentic AI and LLMs
 

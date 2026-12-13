@@ -4,6 +4,8 @@ company = "Centrica"
 location = "Windsor"
 start = "2025-02"
 end = "2025-09"
+alongside = "centrica-research-engineer"
+labels = ["temporary"]
 +++
 
 - Designed, built and shipped cloud integration services across AWS (SQS,
