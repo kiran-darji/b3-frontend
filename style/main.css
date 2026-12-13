@@ -1,3 +1,5 @@
+/* ================================================================== base */
+
 /* Colour palette */
 :root {
   --grey: #7c7d85;
@@ -27,7 +29,7 @@ body {
   color: var(--color-text);
 }
 
-/* ---------------------------------------------------------------- layout */
+/* ================================================================ layout */
 
 /* Page shell: banner on top, content fills the rest of the viewport */
 .site {
@@ -55,15 +57,9 @@ body {
     grid-template-columns: minmax(12rem, 1fr) minmax(0, 44rem) minmax(0, 1fr);
     justify-content: stretch;
   }
-
-  .profile {
-    justify-self: end;
-    width: 100%;
-    max-width: 16rem;
-  }
 }
 
-/* Single column: one readable-width column; sections stack vertically
+/* Central column: one readable-width column; sections stack vertically
    and the reader just scrolls. */
 .content {
   min-width: 0;
@@ -75,61 +71,7 @@ body {
   gap: 2rem;
 }
 
-.card {
-  border: 2px solid var(--color-border);
-  border-radius: 4px;
-  padding: 1.5rem;
-}
-
-.card > :first-child {
-  margin-top: 0;
-}
-
-/* --------------------------------------------------------------- profile */
-
-.profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.profile-photo {
-  width: clamp(8rem, 30vw, 11rem);
-  height: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border: 3px solid var(--color-border);
-  border-radius: 50%;
-}
-
-.profile-name {
-  margin: 1rem 0 0.25rem;
-  font-size: 1.25rem;
-}
-
-.profile-bio {
-  margin: 0 0 1rem;
-  text-wrap: balance;
-}
-
-.profile-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.profile-links a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
+/* ============================================================ components */
 
 /* ---------------------------------------------------------------- banner */
 
@@ -184,12 +126,76 @@ body {
   border-bottom-color: var(--color-accent);
 }
 
-button {
-  font: inherit;
+/* --------------------------------------------------------------- profile */
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Wide screens: sit at the right of the left-hand column, next to the content */
+@media (min-width: 60rem) {
+  .profile {
+    justify-self: end;
+    width: 100%;
+    max-width: 16rem;
+  }
+}
+
+.profile-photo {
+  width: clamp(8rem, 30vw, 11rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 3px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.profile-name {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.profile-bio {
+  margin: 0 0 1rem;
+  text-wrap: balance;
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-links a {
   color: inherit;
-  background-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* ------------------------------------------------------------------ card */
+
+.card {
   border: 2px solid var(--color-border);
   border-radius: 4px;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
+  padding: 1.5rem;
+}
+
+.card > :first-child {
+  margin-top: 0;
+}
+
+.card a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
