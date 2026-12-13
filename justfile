@@ -20,14 +20,17 @@ check:
     cargo check --all-targets
     cargo check --target wasm32-unknown-unknown
 
-# Lint and check formatting
+# Lint and check formatting (leptosfmt checks view! macros, which cargo fmt skips)
 lint:
     cargo fmt --check
+    leptosfmt --check --quiet src
     cargo clippy --all-targets -- -D warnings
     cargo clippy --target wasm32-unknown-unknown -- -D warnings
 
-# Auto-format and fix lint issues
+# Auto-format (view! macros with leptosfmt, then everything with cargo fmt)
+# and fix lint issues
 fmt:
+    leptosfmt --quiet src
     cargo fmt
     cargo clippy --all-targets --fix --allow-dirty --allow-staged
 

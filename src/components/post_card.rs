@@ -2,27 +2,41 @@
 //! to show the full post. Expanding pushes the posts below it down.
 
 use leptos::prelude::*;
+use leptos::wasm_bindgen::JsValue;
 
 use crate::components::post_meta::PostMeta;
 use crate::posts::Post;
 
-/// Expandable post card. Clicking anywhere on the header toggles the body.
-/// The body stays in the page when collapsed (so it can animate open), but is
-/// `inert`, so it can't be focused or read out until expanded.
+/// Expandable post card, with the post's slug as its `id` so `/posts#<slug>`
+/// can find it. Clicking anywhere on the header toggles the body.
+///
+/// The body's HTML, images included, is only added to the page the first
+/// time the post is opened, so collapsed posts cost nothing to load. After
+/// that it stays (hidden and `inert` while collapsed) so it can animate.
 #[component]
 pub fn PostCard(post: &'static Post, #[prop(optional)] open: bool) -> impl IntoView {
     let (is_open, set_open) = signal(open);
-    let body_id = format!("post-{}", post.slug);
+    let (rendered, set_rendered) = signal(open);
+    let body_id = format!("{}-body", post.slug);
+
+    let toggle = move |_| {
+        let opening = !is_open.get_untracked();
+        set_open.set(opening);
+        if opening {
+            set_rendered.set(true);
+        }
+        update_address(post.slug, opening);
+    };
 
     view! {
-        <article class="card post-card" class:open=is_open>
+        <article class="card post-card" id=post.slug class:open=is_open>
             <header class="post-card-header">
                 <h2>
                     <button
                         type="button"
                         aria-expanded=move || is_open.get().to_string()
                         aria-controls=body_id.clone()
-                        on:click=move |_| set_open.update(|open| *open = !*open)
+                        on:click=toggle
                     >
                         <span class="post-toggle-icon" aria-hidden="true"></span>
                         {post.title}
@@ -33,10 +47,35 @@ pub fn PostCard(post: &'static Post, #[prop(optional)] open: bool) -> impl IntoV
             </header>
             <div class="post-body" id=body_id inert=move || !is_open.get()>
                 <div class="post-body-inner">
-                    // Rendered from the post's Markdown at build time (build.rs).
-                    <div class="prose" inner_html=post.html></div>
+                    {move || {
+                        rendered
+                            .get()
+                            .then(|| {
+                                // Rendered from the post's Markdown at build time (build.rs).
+                                view! { <div class="prose" inner_html=post.html></div> }
+                            })
+                    }}
                 </div>
             </div>
         </article>
+    }
+}
+
+/// Keep the address in step with the open post: opening sets `#<slug>`, so
+/// the address can be copied as a link to the post; closing the post named
+/// in the address removes the `#`. Uses `replaceState`, so it doesn't add
+/// browser history entries or trigger a page change.
+fn update_address(slug: &str, opening: bool) {
+    let window = window();
+    let location = window.location();
+    let url = if opening {
+        format!("#{slug}")
+    } else if location.hash().is_ok_and(|hash| hash == format!("#{slug}")) {
+        location.pathname().unwrap_or_default()
+    } else {
+        return;
+    };
+    if let Ok(history) = window.history() {
+        let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&url));
     }
 }

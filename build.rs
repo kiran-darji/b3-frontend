@@ -13,7 +13,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::{env, fs};
 
-use pulldown_cmark::{Options, Parser, html};
+use pulldown_cmark::{Event, HeadingLevel, Options, Parser, Tag, TagEnd, html};
 use serde::Deserialize;
 
 const POSTS_DIR: &str = "content/posts";
@@ -117,7 +117,10 @@ fn parse_post(path: &Path) -> Result<Post, String> {
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS;
     let mut html = String::new();
-    html::push_html(&mut html, Parser::new_ext(body, options));
+    html::push_html(
+        &mut html,
+        Parser::new_ext(body, options).map(demote_heading),
+    );
 
     Ok(Post {
         slug: slug.to_owned(),
@@ -128,6 +131,36 @@ fn parse_post(path: &Path) -> Result<Post, String> {
         draft: meta.draft,
         html,
     })
+}
+
+/// Shift a heading one level down (`##` becomes `<h3>`). On the Posts page
+/// each post's title is an `<h2>`, so its sections must start at `<h3>` to
+/// sit under it in the page outline. `######` stays at `<h6>`.
+fn demote_heading(event: Event<'_>) -> Event<'_> {
+    fn lower(level: HeadingLevel) -> HeadingLevel {
+        match level {
+            HeadingLevel::H1 => HeadingLevel::H2,
+            HeadingLevel::H2 => HeadingLevel::H3,
+            HeadingLevel::H3 => HeadingLevel::H4,
+            HeadingLevel::H4 => HeadingLevel::H5,
+            HeadingLevel::H5 | HeadingLevel::H6 => HeadingLevel::H6,
+        }
+    }
+    match event {
+        Event::Start(Tag::Heading {
+            level,
+            id,
+            classes,
+            attrs,
+        }) => Event::Start(Tag::Heading {
+            level: lower(level),
+            id,
+            classes,
+            attrs,
+        }),
+        Event::End(TagEnd::Heading(level)) => Event::End(TagEnd::Heading(lower(level))),
+        other => other,
+    }
 }
 
 /// Rust source for the `POSTS` array. `{:?}` on a `str` gives a valid,
