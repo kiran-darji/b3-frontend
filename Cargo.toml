@@ -1,0 +1,38 @@
+[package]
+name = "bbb-frontend"
+version = "0.1.0"
+edition = "2024"
+description = "Add your description here"
+readme = "README.md"
+publish = false
+
+# Library crate: src/lib.rs (all logic lives here, so it is testable).
+[lib]
+name = "bbb_frontend"
+path = "src/lib.rs"
+
+# Binary crate: src/main.rs mounts the app; trunk compiles it to wasm.
+[[bin]]
+name = "bbb-frontend"
+path = "src/main.rs"
+
+# Runtime dependencies: `cargo add <crate>`
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+console_error_panic_hook = "0.1"
+
+# Test/bench-only dependencies: `cargo add --dev <crate>`
+[dev-dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+# Small wasm bundle: optimise for size, no unwinding machinery.
+opt-level = "z"
+panic = "abort"
