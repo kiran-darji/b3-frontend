@@ -65,19 +65,24 @@ body {
 /* ---------------------------------------------------------------- banner */
 
 /* Title and nav side by side; the nav wraps below on narrow screens.
-   Sticky, so the navigation stays reachable while scrolling the column */
+   A rounded rectangle inset from the page edges by --banner-inset.
+   Sticky, so the navigation stays reachable while scrolling the column. */
 .banner {
+  --banner-inset: clamp(0.75rem, 2vw, 1.5rem);
+
   position: sticky;
-  top: 0;
+  top: var(--banner-inset);
   z-index: 10;
+  margin: var(--banner-inset) var(--banner-inset) 0;
   background-color: var(--color-background);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
-  padding: 1.25rem 2rem;
-  border-bottom: 3px solid var(--color-border);
+  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
+  border: 3px solid var(--color-border);
+  border-radius: 1rem;
 }
 
 .banner a {
