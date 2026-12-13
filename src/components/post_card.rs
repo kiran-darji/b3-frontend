@@ -8,13 +8,18 @@ use crate::components::post_meta::PostMeta;
 use crate::posts::Post;
 
 /// Expandable post card, with the post's slug as its `id` so `/posts#<slug>`
-/// can find it. Clicking anywhere on the header toggles the body.
+/// can find it. Clicking anywhere on the header toggles the body. `shown`
+/// hides the card (filtered out) without removing it, so it stays open.
 ///
 /// The body's HTML, images included, is only added to the page the first
 /// time the post is opened, so collapsed posts cost nothing to load. After
 /// that it stays (hidden and `inert` while collapsed) so it can animate.
 #[component]
-pub fn PostCard(post: &'static Post, #[prop(optional)] open: bool) -> impl IntoView {
+pub fn PostCard(
+    post: &'static Post,
+    #[prop(optional)] open: bool,
+    #[prop(into)] shown: Signal<bool>,
+) -> impl IntoView {
     let (is_open, set_open) = signal(open);
     let (rendered, set_rendered) = signal(open);
     let body_id = format!("{}-body", post.slug);
@@ -29,7 +34,7 @@ pub fn PostCard(post: &'static Post, #[prop(optional)] open: bool) -> impl IntoV
     };
 
     view! {
-        <article class="card post-card" id=post.slug class:open=is_open>
+        <article class="card post-card" id=post.slug class:open=is_open hidden=move || !shown.get()>
             <header class="post-card-header">
                 <h2>
                     <button

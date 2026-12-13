@@ -56,7 +56,10 @@ Each post is one Markdown file in `content/posts/`, named
 `YYYY-MM-DD-slug.md`. Posts expand in place on the Posts page. Expanding one
 sets the address to `/posts#<slug>`; opening that link expands the post and
 scrolls to it. A post's body (and its images) only loads when it's first
-expanded. Start the file with a TOML header between `+++` lines:
+expanded. The Posts page can be filtered by date (pick a day on the calendar,
+or add an end date for a range) and by tags (a post matches if it has any
+ticked tag); tags come from each post's `tags`, so there's no list to
+maintain. Start the file with a TOML header between `+++` lines:
 
 ```markdown
 +++
