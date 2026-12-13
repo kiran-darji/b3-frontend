@@ -31,15 +31,19 @@ Cargo.toml              # package metadata + dependencies
 index.html              # trunk entry point: links the wasm, CSS and assets
 Trunk.toml              # trunk build/serve settings
 style/                  # stylesheets, one per area, linked in order in index.html:
-                        #   base, layout, banner, profile, card, posts, prose
+                        #   base, layout, banner, profile, card, posts, filters,
+                        #   calendar, prose
 public/                 # static files copied to dist/public/ as-is
 src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
-src/components/         # pieces shared across pages (banner, profile, expandable post card, post details)
+src/components/         # UI pieces: banner, profile, post card and details,
+                        #   calendar, filters/ (the posts filter controls)
 src/pages/              # one module per route (home, posts, not found)
 src/posts.rs            # Post type + the generated list of posts
+src/filter.rs           # filtering posts by date and tags (logic, tested)
+src/dates.rs            # Date type and calendar arithmetic (tested)
 build.rs                # turns content/posts/*.md into Rust data at build time
 content/posts/          # blog posts, one Markdown file each
 ```

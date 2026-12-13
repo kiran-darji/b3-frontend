@@ -3,14 +3,14 @@
 
 use leptos::prelude::*;
 
-use crate::posts::{Post, format_date};
+use crate::posts::Post;
 
 /// One line of post details: date, then tags, then "Draft" for drafts.
 #[component]
 pub fn PostMeta(post: &'static Post) -> impl IntoView {
     view! {
         <p class="post-meta">
-            <time datetime=post.date>{format_date(post.date)}</time>
+            <time datetime=post.date.iso()>{post.date.to_string()}</time>
             {post
                 .tags
                 .iter()

@@ -16,6 +16,11 @@
   --color-muted: var(--espresso);
   /* Faint tint of the text colour, for code blocks */
   --color-tint: color-mix(in srgb, var(--color-text) 6%, transparent);
+  /* Washes of the accent colour: chips, ticked tags, a picked range */
+  --color-accent-tint: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-accent-tint-strong: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  /* Keyboard focus outline */
+  --focus-ring: 2px solid var(--color-accent);
 
   /* Gap between the banner and the page edges (and the top when stuck) */
   --banner-inset: clamp(0.75rem, 2vw, 1.5rem);
@@ -36,6 +41,15 @@ body {
   margin: 0;
   background-color: var(--color-background);
   color: var(--color-text);
+}
+
+/* Links: text colour, underlined in the accent colour. The banner's links
+   override this. */
+a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 /* Hidden on screen but still read by screen readers */
