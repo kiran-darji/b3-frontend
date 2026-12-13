@@ -14,6 +14,11 @@
   position: relative;
 }
 
+/* When /posts#<slug> scrolls a post into view, stop below the sticky banner */
+.post-card {
+  scroll-margin-top: calc(var(--banner-inset) + var(--banner-height) + 1rem);
+}
+
 .post-card-header h2 {
   margin: 0 0 0.25rem;
 }

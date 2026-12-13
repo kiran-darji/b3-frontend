@@ -5,19 +5,24 @@
 Requires [rustup](https://rustup.rs/) and [just](https://github.com/casey/just).
 The toolchain is pinned in `rust-toolchain.toml` and installed automatically.
 This is a client-side rendered [Leptos](https://leptos.dev/) site built with
-[trunk](https://trunkrs.dev/) (`cargo install trunk --locked`).
+[trunk](https://trunkrs.dev/) (`cargo install trunk --locked`). `just lint` and
+`just fmt` also need [leptosfmt](https://github.com/bram209/leptosfmt)
+(`cargo install leptosfmt --locked`), which formats Leptos `view!` macros.
 
 ```sh
 just serve    # dev server with live reload on http://127.0.0.1:8080
 just release  # optimised static site in dist/
 just build  # compile
 just test   # run tests
-just lint   # clippy + format check
-just fmt    # auto-format
+just lint   # format check (cargo fmt + leptosfmt) and clippy
+just fmt    # auto-format (leptosfmt, then cargo fmt)
 just add X  # add a dependency (cargo add)
 ```
 
 `dist/` is plain HTML, JS, wasm and CSS: deploy it to any static host.
+
+Every pull request to `main` runs `just lint`, `just test` and a release build
+on GitHub Actions (`.github/workflows/ci.yml`).
 
 ## Layout
 
@@ -33,7 +38,7 @@ src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
 src/components/         # pieces shared across pages (banner, profile, expandable post card, post details)
-src/pages/              # one module per route (home, posts, a linked post, not found)
+src/pages/              # one module per route (home, posts, not found)
 src/posts.rs            # Post type + the generated list of posts
 build.rs                # turns content/posts/*.md into Rust data at build time
 content/posts/          # blog posts, one Markdown file each
@@ -48,10 +53,10 @@ matching `<Route>` in `src/app.rs`.
 ## Writing a post
 
 Each post is one Markdown file in `content/posts/`, named
-`YYYY-MM-DD-slug.md`. Posts expand in place on the Posts page; the slug gives
-each one a link, `/posts/<slug>`, which opens the Posts page with that post
-expanded. Start it
-with a TOML header between `+++` lines:
+`YYYY-MM-DD-slug.md`. Posts expand in place on the Posts page. Expanding one
+sets the address to `/posts#<slug>`; opening that link expands the post and
+scrolls to it. A post's body (and its images) only loads when it's first
+expanded. Start the file with a TOML header between `+++` lines:
 
 ```markdown
 +++
@@ -62,7 +67,8 @@ tags = ["electronics"]       # optional
 draft = true                 # optional: shown in `just serve`, left out of releases
 +++
 
-The body, in Markdown. The title is the page heading, so start sections at `##`.
+The body, in Markdown. Start sections at `##`: build.rs shifts headings down a
+level (`##` becomes <h3>) so they sit under the post's title.
 ```
 
 - **Images**: put them in `public/posts/<slug>/` and link with

@@ -9,11 +9,27 @@
   margin-top: 0;
 }
 
-.prose h2,
+/* Post sections start at <h3> (build.rs shifts `##` down a level, below
+   the post's <h2> title); sized so `##` still reads as a section heading. */
 .prose h3,
-.prose h4 {
+.prose h4,
+.prose h5,
+.prose h6 {
   margin: 1.75em 0 0.5em;
   line-height: 1.3;
+}
+
+.prose h3 {
+  font-size: 1.35em;
+}
+
+.prose h4 {
+  font-size: 1.15em;
+}
+
+.prose h5,
+.prose h6 {
+  font-size: 1em;
 }
 
 .prose img {
