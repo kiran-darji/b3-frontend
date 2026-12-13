@@ -36,6 +36,3 @@
   background-color: var(--color-tint);
 }
 
-.panel[hidden] {
-  display: none;
-}

@@ -45,7 +45,7 @@ src/posts.rs            # Post type + the generated list of posts
 src/filter.rs           # filtering posts by date and tags (logic, tested)
 src/dates.rs            # Date type and calendar arithmetic (tested)
 src/jobs.rs             # Job type + the generated list of jobs
-src/graph.rs            # lays out the timeline's branches (tested)
+src/timeline_graph.rs   # lays out the timeline's branches (tested)
 src/skills.rs           # the skills on the Experience page (edit here)
 build/                  # build script: turns content/ into Rust data at build time
                         #   (content.rs shared, posts.rs, jobs.rs)
@@ -110,7 +110,6 @@ start = "2022-03"            # year and month
 end = "2024-01"              # optional: leave out for a current job ("Present")
 alongside = "other-job"      # optional: ran alongside the job in other-job.md
 labels = ["part-time"]       # optional: small tags, e.g. placement, voluntary
-draft = true                 # optional: shown in `just serve`, left out of releases
 +++
 
 What the role involved, in Markdown: responsibilities, projects, tools.

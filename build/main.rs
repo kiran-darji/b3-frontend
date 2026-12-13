@@ -5,8 +5,9 @@
 //!
 //! Each file is a TOML header between `+++` lines, then a Markdown body,
 //! rendered to HTML here so the Markdown parser never ships to the browser.
-//! Drafts (`draft = true`) are kept in debug builds (`just serve`) and left
-//! out of release builds. Any malformed file fails the build with its path.
+//! Draft posts (`draft = true`) are kept in debug builds (`just serve`) and
+//! left out of release builds; jobs have no drafts. Any malformed file
+//! fails the build with its path.
 
 mod content;
 mod jobs;
@@ -19,5 +20,5 @@ fn main() {
     let include_drafts = env::var("PROFILE").as_deref() != Ok("release");
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     posts::build(include_drafts, &out_dir);
-    jobs::build(include_drafts, &out_dir);
+    jobs::build(&out_dir);
 }

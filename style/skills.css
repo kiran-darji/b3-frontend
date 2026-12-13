@@ -6,9 +6,6 @@
   gap: 1rem;
 }
 
-.skills-panel[hidden] {
-  display: none;
-}
 
 .skills-group h2 {
   margin: 0 0 0.5rem;

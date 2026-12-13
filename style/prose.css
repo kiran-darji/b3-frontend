@@ -9,7 +9,7 @@
   margin-top: 0;
 }
 
-/* Post sections start at <h3> (build.rs shifts `##` down a level, below
+/* Post sections start at <h3> (the build shifts `##` down a level, below
    the post's <h2> title); sized so `##` still reads as a section heading. */
 .prose h3,
 .prose h4,

@@ -20,8 +20,6 @@ pub struct Job {
     pub alongside: Option<&'static str>,
     /// Short tags such as "placement" or "voluntary".
     pub labels: &'static [&'static str],
-    /// Drafts only exist in debug builds (`just serve`).
-    pub draft: bool,
     pub html: &'static str,
 }
 
@@ -54,7 +52,6 @@ mod tests {
             end,
             alongside: None,
             labels: &[],
-            draft: false,
             html: "",
         }
     }
