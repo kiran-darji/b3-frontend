@@ -66,7 +66,7 @@ maintain. Start the file with a TOML header between `+++` lines:
 title = "Hello, world"
 date = 2026-12-20            # must match the date in the file name
 summary = "One or two sentences for the posts list (plain text)."
-tags = ["electronics"]       # optional
+tags = ["electronics"]       # optional; lowercase letters, digits and hyphens
 draft = true                 # optional: shown in `just serve`, left out of releases
 +++
 

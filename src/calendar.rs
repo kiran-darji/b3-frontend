@@ -91,6 +91,49 @@ impl Month {
     }
 }
 
+/// `2026-12-05` → `(2026, 12, 5)`, if it's a real date.
+#[must_use]
+pub fn parse_date(iso: &str) -> Option<(i32, u32, u32)> {
+    let month = Month::of(iso)?;
+    let day = iso.splitn(3, '-').nth(2)?.parse().ok()?;
+    (1..=month.days())
+        .contains(&day)
+        .then_some((month.year, month.month, day))
+}
+
+/// The ISO date `days` days after `iso` (before, if negative).
+#[must_use]
+pub fn add_days(iso: &str, days: i32) -> Option<String> {
+    let (year, month, day) = parse_date(iso)?;
+    let mut month = Month { year, month };
+    let mut day = i64::from(day) + i64::from(days);
+    while day < 1 {
+        month = month.previous();
+        day += i64::from(month.days());
+    }
+    while day > i64::from(month.days()) {
+        day -= i64::from(month.days());
+        month = month.next();
+    }
+    Some(month.date(u32::try_from(day).ok()?))
+}
+
+/// The same day `months` months after `iso` (before, if negative), moved
+/// back to the month's last day if it's shorter (31 Jan + 1 → 28 Feb).
+#[must_use]
+pub fn add_months(iso: &str, months: i32) -> Option<String> {
+    let (year, month, day) = parse_date(iso)?;
+    let mut target = Month { year, month };
+    for _ in 0..months.unsigned_abs() {
+        target = if months < 0 {
+            target.previous()
+        } else {
+            target.next()
+        };
+    }
+    Some(target.date(day.min(target.days())))
+}
+
 const fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
@@ -159,6 +202,32 @@ mod tests {
             .first_weekday(),
             0
         );
+    }
+
+    #[test]
+    fn parses_real_dates_only() {
+        assert_eq!(parse_date("2026-12-05"), Some((2026, 12, 5)));
+        assert_eq!(parse_date("2026-02-29"), None);
+        assert_eq!(parse_date("2026-12-32"), None);
+        assert_eq!(parse_date("nope"), None);
+    }
+
+    #[test]
+    fn adds_days_across_months_and_years() {
+        assert_eq!(add_days("2026-12-05", 1).as_deref(), Some("2026-12-06"));
+        assert_eq!(add_days("2026-12-31", 1).as_deref(), Some("2027-01-01"));
+        assert_eq!(add_days("2027-01-01", -1).as_deref(), Some("2026-12-31"));
+        assert_eq!(add_days("2024-02-26", 7).as_deref(), Some("2024-03-04"));
+        assert_eq!(add_days("2026-03-03", -7).as_deref(), Some("2026-02-24"));
+        assert_eq!(add_days("bad", 1), None);
+    }
+
+    #[test]
+    fn adds_months_keeping_the_day_where_possible() {
+        assert_eq!(add_months("2026-12-05", 1).as_deref(), Some("2027-01-05"));
+        assert_eq!(add_months("2026-01-31", 1).as_deref(), Some("2026-02-28"));
+        assert_eq!(add_months("2026-03-31", -1).as_deref(), Some("2026-02-28"));
+        assert_eq!(add_months("2026-01-15", -13).as_deref(), Some("2024-12-15"));
     }
 
     #[test]

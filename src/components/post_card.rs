@@ -2,14 +2,30 @@
 //! to show the full post. Expanding pushes the posts below it down.
 
 use leptos::prelude::*;
-use leptos::wasm_bindgen::JsValue;
 
 use crate::components::post_meta::PostMeta;
 use crate::posts::Post;
 
-/// Expandable post card, with the post's slug as its `id` so `/posts#<slug>`
-/// can find it. Clicking anywhere on the header toggles the body. `shown`
-/// hides the card (filtered out) without removing it, so it stays open.
+/// `id` of a post's card: `post_<slug>`.
+///
+/// Deliberately not the bare slug, which is what `/posts#<slug>` names: the
+/// router scrolls to any element whose id matches the `#` after every
+/// navigation, so a matching id would make the page jump each time a post
+/// is toggled. The Posts page does that scroll itself, only when a link is
+/// followed. An underscore can't appear in a slug, so it can't clash with
+/// another id either.
+#[must_use]
+pub fn card_id(slug: &str) -> String {
+    format!("post_{slug}")
+}
+
+/// Expandable post card. Clicking anywhere on the header toggles the body.
+///
+/// - `open`: start expanded
+/// - `open_request`: expand when this names the post (following a link)
+/// - `on_toggle`: told `(slug, opening)` when the reader toggles it
+/// - `shown`: hides the card (filtered out) without removing it, so an
+///   open post stays open
 ///
 /// The body's HTML, images included, is only added to the page the first
 /// time the post is opened, so collapsed posts cost nothing to load. After
@@ -18,11 +34,21 @@ use crate::posts::Post;
 pub fn PostCard(
     post: &'static Post,
     #[prop(optional)] open: bool,
+    open_request: RwSignal<Option<&'static str>>,
+    on_toggle: Callback<(&'static str, bool)>,
     #[prop(into)] shown: Signal<bool>,
 ) -> impl IntoView {
     let (is_open, set_open) = signal(open);
     let (rendered, set_rendered) = signal(open);
-    let body_id = format!("{}-body", post.slug);
+
+    Effect::new(move |_| {
+        if open_request.get() == Some(post.slug) {
+            set_rendered.set(true);
+            set_open.set(true);
+        }
+    });
+    let id = card_id(post.slug);
+    let body_id = format!("{id}_body");
 
     let toggle = move |_| {
         let opening = !is_open.get_untracked();
@@ -30,11 +56,11 @@ pub fn PostCard(
         if opening {
             set_rendered.set(true);
         }
-        update_address(post.slug, opening);
+        on_toggle.run((post.slug, opening));
     };
 
     view! {
-        <article class="card post-card" id=post.slug class:open=is_open hidden=move || !shown.get()>
+        <article class="card post-card" id=id class:open=is_open hidden=move || !shown.get()>
             <header class="post-card-header">
                 <h2>
                     <button
@@ -63,24 +89,5 @@ pub fn PostCard(
                 </div>
             </div>
         </article>
-    }
-}
-
-/// Keep the address in step with the open post: opening sets `#<slug>`, so
-/// the address can be copied as a link to the post; closing the post named
-/// in the address removes the `#`. Uses `replaceState`, so it doesn't add
-/// browser history entries or trigger a page change.
-fn update_address(slug: &str, opening: bool) {
-    let window = window();
-    let location = window.location();
-    let url = if opening {
-        format!("#{slug}")
-    } else if location.hash().is_ok_and(|hash| hash == format!("#{slug}")) {
-        location.pathname().unwrap_or_default()
-    } else {
-        return;
-    };
-    if let Ok(history) = window.history() {
-        let _ = history.replace_state_with_url(&JsValue::NULL, "", Some(&url));
     }
 }

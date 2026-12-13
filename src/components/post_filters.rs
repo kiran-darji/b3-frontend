@@ -1,5 +1,5 @@
-//! Filter controls for the posts list, in three parts that share the
-//! `filter` and an `open` flag owned by the Posts page:
+//! Filter controls for the posts list, in three parts that share one
+//! [`FilterState`], owned by the Posts page:
 //!
 //! - [`FilterButton`]: beside the page heading, opens and closes the panel
 //!   and shows how many filters are on
@@ -13,8 +13,39 @@ use crate::components::calendar::Calendar;
 use crate::post_filter::{Filter, all_tags, tag_matches};
 use crate::posts::POSTS;
 
-/// `id` of the panel, for the button's `aria-controls`.
-const PANEL_ID: &str = "post-filters";
+/// `id` of the panel, for the button's `aria-controls`. An underscore can't
+/// appear in a slug, so it can't clash with an id made from one.
+const PANEL_ID: &str = "filter_panel";
+
+/// What the filter controls share.
+#[derive(Clone, Copy)]
+pub struct FilterState {
+    /// The filters that are on; the posts list reads this.
+    pub filter: RwSignal<Filter>,
+    /// Whether the panel is showing.
+    pub open: RwSignal<bool>,
+    /// Text in the tag search box. It only narrows the tag list in the
+    /// panel; it isn't a filter itself.
+    pub tag_search: RwSignal<String>,
+}
+
+impl Default for FilterState {
+    fn default() -> Self {
+        Self {
+            filter: RwSignal::new(Filter::default()),
+            open: RwSignal::new(false),
+            tag_search: RwSignal::new(String::new()),
+        }
+    }
+}
+
+impl FilterState {
+    /// Turn every filter off and empty the tag search.
+    pub fn clear(self) {
+        self.filter.set(Filter::default());
+        self.tag_search.set(String::new());
+    }
+}
 
 /// Number of posts the filter lets through.
 fn shown_count(filter: &Filter) -> usize {
@@ -23,7 +54,8 @@ fn shown_count(filter: &Filter) -> usize {
 
 /// "Filter" button, with a badge counting the filters that are on.
 #[component]
-pub fn FilterButton(filter: RwSignal<Filter>, open: RwSignal<bool>) -> impl IntoView {
+pub fn FilterButton(state: FilterState) -> impl IntoView {
+    let FilterState { filter, open, .. } = state;
     let count = move || filter.with(Filter::active_count);
     let label = move || match count() {
         0 => "Filter posts".to_owned(),
@@ -54,13 +86,21 @@ pub fn FilterButton(filter: RwSignal<Filter>, open: RwSignal<bool>) -> impl Into
 /// The filters that are on, as chips that remove themselves when clicked,
 /// with how many posts are showing. Hidden when no filter is on.
 #[component]
-pub fn ActiveFilters(filter: RwSignal<Filter>) -> impl IntoView {
+pub fn ActiveFilters(state: FilterState) -> impl IntoView {
+    let filter = state.filter;
     let active = move || filter.with(Filter::is_active);
-    let status = move || {
+    let status = move || format!("Showing {} of {}", filter.with(shown_count), POSTS.len());
+    // For screen readers. Always on the page (unlike the chips row, which
+    // is hidden when no filter is on), so the first change is announced too.
+    let announcement = move || {
         if active() {
-            format!("Showing {} of {}", filter.with(shown_count), POSTS.len())
+            format!(
+                "Showing {} of {} posts",
+                filter.with(shown_count),
+                POSTS.len()
+            )
         } else {
-            String::new()
+            format!("Showing all {} posts", POSTS.len())
         }
     };
     let date_chip = move || {
@@ -108,31 +148,31 @@ pub fn ActiveFilters(filter: RwSignal<Filter>) -> impl IntoView {
             .collect_view()
     };
     view! {
+        <p class="visually-hidden" aria-live="polite">
+            {announcement}
+        </p>
         <div class="active-filters" hidden=move || !active()>
-            <span class="active-filters-status" aria-live="polite">
-                {status}
-            </span>
+            <span class="active-filters-status">{status}</span>
             <ul class="filter-chips" aria-label="Active filters">
                 {date_chip}
                 {tag_chips}
             </ul>
-            <button
-                type="button"
-                class="filter-clear-all"
-                on:click=move |_| filter.set(Filter::default())
-            >
+            <button type="button" class="filter-clear-all" on:click=move |_| state.clear()>
                 "Clear all"
             </button>
         </div>
     }
 }
 
-/// The filter controls, shown while `open`. Writes to `filter`; the posts
-/// list reads it.
+/// The filter controls, shown while the state is `open`.
 #[component]
-pub fn FilterPanel(filter: RwSignal<Filter>, open: RwSignal<bool>) -> impl IntoView {
+pub fn FilterPanel(state: FilterState) -> impl IntoView {
+    let FilterState {
+        filter,
+        open,
+        tag_search,
+    } = state;
     let tags = all_tags(POSTS);
-    let tag_search = RwSignal::new(String::new());
     // The calendar opens on the newest post's month.
     let newest = POSTS.first().map(|post| post.date).unwrap_or_default();
 
@@ -279,10 +319,7 @@ pub fn FilterPanel(filter: RwSignal<Filter>, open: RwSignal<bool>) -> impl IntoV
                 <button
                     type="button"
                     disabled=move || !filter.with(Filter::is_active)
-                    on:click=move |_| {
-                        filter.set(Filter::default());
-                        tag_search.set(String::new());
-                    }
+                    on:click=move |_| state.clear()
                 >
                     "Clear filters"
                 </button>

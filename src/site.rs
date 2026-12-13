@@ -27,7 +27,7 @@ pub const PROFILE_NAME: &str = "Kiran Darji";
 
 /// Profile photo, served from `public/`, and its size in pixels.
 pub const PROFILE_PHOTO: &str = "/public/profile.jpg";
-pub const PROFILE_PHOTO_SIZE: u32 = 827;
+pub const PROFILE_PHOTO_SIZE: u32 = 400;
 
 /// What I work on, shown under the name separated by bars.
 pub const PROFILE_AREAS: &[&str] = &["AI/ML", "Data Science", "Optimisation", "Research"];
