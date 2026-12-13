@@ -34,7 +34,8 @@ struct FrontMatter {
 struct Post {
     slug: String,
     title: String,
-    date: String,
+    /// Already checked by the TOML parser to be a real date.
+    date: toml::value::Date,
     summary: String,
     tags: Vec<String>,
     draft: bool,
@@ -71,7 +72,8 @@ fn main() {
     }
 
     // Newest first; same-day posts by slug so the order is stable.
-    posts.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| a.slug.cmp(&b.slug)));
+    let day = |post: &Post| (post.date.year, post.date.month, post.date.day);
+    posts.sort_by(|a, b| day(b).cmp(&day(a)).then_with(|| a.slug.cmp(&b.slug)));
 
     let out = Path::new(&env::var("OUT_DIR").expect("OUT_DIR")).join("posts.rs");
     fs::write(out, generate(&posts)).expect("write posts.rs");
@@ -90,7 +92,7 @@ fn parse_post(path: &Path) -> Result<Post, String> {
     let meta: FrontMatter = toml::from_str(header).map_err(|err| format!("bad header: {err}"))?;
 
     let date = match (meta.date.date, meta.date.time, meta.date.offset) {
-        (Some(date), None, None) => date.to_string(),
+        (Some(date), None, None) => date,
         _ => return Err("`date` must be a plain date like 2026-12-20".into()),
     };
 
@@ -183,10 +185,12 @@ fn generate(posts: &[Post]) -> String {
         let tags: Vec<String> = post.tags.iter().map(|tag| format!("{tag:?}")).collect();
         writeln!(
             out,
-            "    Post {{ slug: {:?}, title: {:?}, date: {:?}, summary: {:?}, tags: &[{}], draft: {}, html: {:?} }},",
+            "    Post {{ slug: {:?}, title: {:?}, date: Date::new({}, {}, {}), summary: {:?}, tags: &[{}], draft: {}, html: {:?} }},",
             post.slug,
             post.title,
-            post.date,
+            post.date.year,
+            post.date.month,
+            post.date.day,
             post.summary,
             tags.join(", "),
             post.draft,

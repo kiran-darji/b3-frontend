@@ -6,92 +6,17 @@ use leptos::prelude::*;
 use leptos_router::NavigateOptions;
 use leptos_router::hooks::{use_location, use_navigate};
 
+use crate::components::filters::{ActiveFilters, FilterButton, FilterPanel, FilterState};
 use crate::components::post_card::{PostCard, card_id};
-use crate::components::post_filters::{ActiveFilters, FilterButton, FilterPanel, FilterState};
 use crate::posts::{self, POSTS};
 
-/// `/posts`: all posts, collapsed, with filters by date and tag.
-///
-/// The address follows the open post: expanding one sets `/posts#<slug>`
-/// (so the address is a link to it) and collapsing it removes the `#`.
-/// Going to `/posts#<slug>`, from anywhere including a link on this page,
-/// expands that post and scrolls to it.
+/// `/posts`: all posts, collapsed, with filters by date and tag. See
+/// [`use_linked_post`] for how the address follows the open post.
 #[component]
 pub fn Posts() -> impl IntoView {
-    let location = use_location();
-    let navigate = use_navigate();
     let filters = FilterState::default();
-    let filter = filters.filter;
-    let none_shown = move || filter.with(|filter| !POSTS.iter().any(|post| filter.matches(post)));
-
-    // The post named in the address when the page loads starts open, so it
-    // doesn't animate open.
-    let initial = slug_in(&location.hash.get_untracked());
-    // Asks a card to open: set by following a link to it.
-    let open_request = RwSignal::new(None::<&'static str>);
-    // The slug (or "") a card last put in the address itself, so that change
-    // doesn't scroll the page.
-    let own_change = StoredValue::new(None::<String>);
-
-    Effect::new(move |_| {
-        let hash = location.hash.get();
-        let wanted = hash.trim_start_matches('#');
-        if own_change
-            .try_update_value(Option::take)
-            .flatten()
-            .as_deref()
-            == Some(wanted)
-        {
-            return;
-        }
-        let Some(post) = posts::find(wanted) else {
-            return;
-        };
-        // Make sure the filters aren't hiding it.
-        if !filter.with_untracked(|filter| filter.matches(post)) {
-            filters.clear();
-        }
-        open_request.set(Some(post.slug));
-        // Scroll to it in the next task: after the router's own scroll (to
-        // the top, as no element has the `#` as its id) and once the card is
-        // showing. `scroll-margin-top` on the card keeps it clear of the
-        // sticky banner.
-        set_timeout(
-            move || {
-                if let Some(card) = document().get_element_by_id(&card_id(post.slug)) {
-                    card.scroll_into_view_with_bool(true);
-                }
-            },
-            Duration::ZERO,
-        );
-    });
-
-    let on_toggle = Callback::new(move |(slug, opening): (&'static str, bool)| {
-        let current = location.hash.get_untracked();
-        let target = if opening {
-            slug
-        } else if current.trim_start_matches('#') == slug {
-            ""
-        } else {
-            // Closing a post the address doesn't name: leave it alone.
-            return;
-        };
-        own_change.set_value(Some(target.to_owned()));
-        let hash = if target.is_empty() {
-            String::new()
-        } else {
-            format!("#{target}")
-        };
-        navigate(
-            &format!("{}{hash}", location.pathname.get_untracked()),
-            NavigateOptions {
-                // No history entry per toggle, and no jump.
-                replace: true,
-                scroll: false,
-                ..NavigateOptions::default()
-            },
-        );
-    });
+    let linked = use_linked_post(filters);
+    let none_shown = move || filters.shown_count() == 0;
 
     view! {
         <section class="column">
@@ -118,16 +43,13 @@ pub fn Posts() -> impl IntoView {
                     {POSTS
                         .iter()
                         .map(|post| {
-                            let shown = Signal::derive(move || {
-                                filter.with(|filter| filter.matches(post))
-                            });
                             view! {
                                 <PostCard
                                     post=post
-                                    open=initial == Some(post.slug)
-                                    open_request=open_request
-                                    on_toggle=on_toggle
-                                    shown=shown
+                                    open=linked.initial == Some(post.slug)
+                                    open_request=linked.open_request
+                                    on_toggle=linked.on_toggle
+                                    shown=Signal::derive(move || filters.shows(post))
                                 />
                             }
                         })
@@ -142,7 +64,91 @@ pub fn Posts() -> impl IntoView {
     }
 }
 
-/// The post a `#slug` names, if there's one by that name.
-fn slug_in(hash: &str) -> Option<&'static str> {
-    posts::find(hash.trim_start_matches('#')).map(|post| post.slug)
+/// What the post cards need to keep the address and the open post in step.
+struct LinkedPost {
+    /// The post named in the address when the page loads. It starts open,
+    /// so it doesn't animate open.
+    initial: Option<&'static str>,
+    /// Asks a card to open: set when a link to it is followed.
+    open_request: RwSignal<Option<&'static str>>,
+    /// For the cards to report `(slug, opening)` when the reader toggles one.
+    on_toggle: Callback<(&'static str, bool)>,
+}
+
+/// Keeps the address and the open post in step, both ways:
+///
+/// - Expanding a post sets the address to `/posts#<slug>`, so it can be
+///   copied as a link; collapsing that post removes the `#`. This goes
+///   through the router (so it knows the current `#`), replacing the history
+///   entry and without scrolling.
+/// - Going to `/posts#<slug>`, from anywhere including a link on this page,
+///   expands that post, clears the filters if they hide it, and scrolls to
+///   it.
+fn use_linked_post(filters: FilterState) -> LinkedPost {
+    let location = use_location();
+    let navigate = use_navigate();
+    let post_in = |hash: &str| posts::find(hash.trim_start_matches('#'));
+
+    let initial = post_in(&location.hash.get_untracked()).map(|post| post.slug);
+    let open_request = RwSignal::new(None);
+    // The slug (or "") a card last put in the address itself, so following
+    // that change doesn't scroll the page.
+    let own_change = StoredValue::new(None::<&'static str>);
+
+    Effect::new(move |_| {
+        let hash = location.hash.get();
+        let wanted = hash.trim_start_matches('#');
+        if own_change.try_update_value(Option::take).flatten() == Some(wanted) {
+            return;
+        }
+        let Some(post) = post_in(wanted) else {
+            return;
+        };
+        if !filters.filter.with_untracked(|filter| filter.matches(post)) {
+            filters.clear();
+        }
+        open_request.set(Some(post.slug));
+        // Scroll in the next task: after the router's own scroll (to the
+        // top, as no element has the bare slug as its id) and once the card
+        // is showing. `scroll-margin-top` on the card keeps it clear of the
+        // sticky banner.
+        set_timeout(
+            move || {
+                if let Some(card) = document().get_element_by_id(&card_id(post.slug)) {
+                    card.scroll_into_view_with_bool(true);
+                }
+            },
+            Duration::ZERO,
+        );
+    });
+
+    let on_toggle = Callback::new(move |(slug, opening): (&'static str, bool)| {
+        let named = post_in(&location.hash.get_untracked()).is_some_and(|post| post.slug == slug);
+        let target = match (opening, named) {
+            (true, _) => slug,
+            (false, true) => "",
+            // Closing a post the address doesn't name: leave it alone.
+            (false, false) => return,
+        };
+        own_change.set_value(Some(target));
+        let hash = if target.is_empty() {
+            String::new()
+        } else {
+            format!("#{target}")
+        };
+        navigate(
+            &format!("{}{hash}", location.pathname.get_untracked()),
+            NavigateOptions {
+                replace: true,
+                scroll: false,
+                ..NavigateOptions::default()
+            },
+        );
+    });
+
+    LinkedPost {
+        initial,
+        open_request,
+        on_toggle,
+    }
 }

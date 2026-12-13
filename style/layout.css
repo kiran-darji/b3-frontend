@@ -42,3 +42,9 @@
   flex-direction: column;
   gap: 2rem;
 }
+
+/* A page's heading when it sits above its cards, e.g. "Posts" */
+.page-title {
+  margin: 0;
+  font-size: 1.75rem;
+}

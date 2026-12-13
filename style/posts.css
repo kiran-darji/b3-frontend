@@ -1,9 +1,20 @@
-/* Posts list: page title, expandable post cards, date, tags, draft badge. */
+/* Posts page: heading row, expandable post cards, date, tags, draft badge. */
 
-/* Page heading above a list of cards, e.g. "Posts" */
-.page-title {
-  margin: 0;
-  font-size: 1.75rem;
+/* --------------------------------------------------------------- heading */
+
+/* The heading, chips and panel sit close together, not spaced like posts */
+.posts-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.posts-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
 }
 
 /* ------------------------------------------------------ expandable cards */
@@ -48,7 +59,7 @@
 }
 
 .post-card-header:has(button:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 0.5rem;
   border-radius: 2px;
 }
