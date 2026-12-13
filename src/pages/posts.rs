@@ -1,14 +1,20 @@
-//! Posts page: every post, newest first.
+//! Posts page: every post, newest first, each expanding in place.
 
 use leptos::prelude::*;
-use leptos_router::components::A;
 
-use crate::components::post_meta::PostMeta;
+use crate::components::post_card::PostCard;
 use crate::posts::POSTS;
 
-/// List of all posts as cards: title (linking to the post), details and summary.
+/// `/posts`: all posts, collapsed.
 #[component]
 pub fn Posts() -> impl IntoView {
+    view! { <PostList /> }
+}
+
+/// The list of post cards. `open` names a post to start expanded, for links
+/// to a single post (`/posts/<slug>`).
+#[component]
+pub fn PostList(#[prop(optional)] open: Option<&'static str>) -> impl IntoView {
     view! {
         <section class="column">
             <h1 class="page-title">"Posts"</h1>
@@ -22,17 +28,7 @@ pub fn Posts() -> impl IntoView {
             } else {
                 POSTS
                     .iter()
-                    .map(|post| {
-                        view! {
-                            <article class="card post-summary">
-                                <h2>
-                                    <A href=format!("/posts/{}", post.slug)>{post.title}</A>
-                                </h2>
-                                <PostMeta post=post />
-                                <p>{post.summary}</p>
-                            </article>
-                        }
-                    })
+                    .map(|post| view! { <PostCard post=post open=open == Some(post.slug) /> })
                     .collect_view()
                     .into_any()
             }}

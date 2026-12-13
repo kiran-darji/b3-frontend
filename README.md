@@ -25,14 +25,15 @@ just add X  # add a dependency (cargo add)
 Cargo.toml              # package metadata + dependencies
 index.html              # trunk entry point: links the wasm, CSS and assets
 Trunk.toml              # trunk build/serve settings
-style/main.css          # stylesheet (bundled by trunk)
+style/                  # stylesheets, one per area, linked in order in index.html:
+                        #   base, layout, banner, profile, card, posts, prose
 public/                 # static files copied to dist/public/ as-is
 src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
-src/components/         # pieces shared across pages (banner, profile, post details)
-src/pages/              # one module per route (home, posts, post, not found)
+src/components/         # pieces shared across pages (banner, profile, expandable post card, post details)
+src/pages/              # one module per route (home, posts, a linked post, not found)
 src/posts.rs            # Post type + the generated list of posts
 build.rs                # turns content/posts/*.md into Rust data at build time
 content/posts/          # blog posts, one Markdown file each
@@ -47,7 +48,9 @@ matching `<Route>` in `src/app.rs`.
 ## Writing a post
 
 Each post is one Markdown file in `content/posts/`, named
-`YYYY-MM-DD-slug.md`. The slug becomes its address, `/posts/<slug>`. Start it
+`YYYY-MM-DD-slug.md`. Posts expand in place on the Posts page; the slug gives
+each one a link, `/posts/<slug>`, which opens the Posts page with that post
+expanded. Start it
 with a TOML header between `+++` lines:
 
 ```markdown

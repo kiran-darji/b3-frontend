@@ -1,0 +1,39 @@
+/* Palette, colour roles and page-wide defaults. Loaded first. */
+
+/* Colour palette */
+:root {
+  --grey: #7c7d85;
+  --onyx: #0e120e;
+  --antique-white: #f9eddc;
+  --lobster-pink: #eb5a55;
+  --espresso: #4c2119;
+
+  /* Roles: use these in components rather than the raw colours */
+  --color-background: var(--antique-white);
+  --color-text: var(--onyx);
+  --color-border: var(--onyx);
+  --color-accent: var(--lobster-pink);
+  --color-muted: var(--espresso);
+  /* Faint tint of the text colour, for code blocks */
+  --color-tint: color-mix(in srgb, var(--color-text) 6%, transparent);
+
+  /* Gap between the banner and the page edges (and the top when stuck) */
+  --banner-inset: clamp(0.75rem, 2vw, 1.5rem);
+  /* Set from the banner's real height by banner.rs; it grows when the nav
+     wraps. The fallback only applies until the app has started. */
+  --banner-height: 5.25rem;
+}
+
+/* Any element given a border gets the border colour by default */
+*,
+*::before,
+*::after {
+  border-color: var(--color-border);
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}

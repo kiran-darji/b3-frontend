@@ -1,0 +1,126 @@
+/* Posts list: page title, expandable post cards, date, tags, draft badge. */
+
+/* Page heading above a list of cards, e.g. "Posts" */
+.page-title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+/* ------------------------------------------------------ expandable cards */
+
+/* The header (title, details, summary) is one big click target: the title
+   button's ::after stretches over the whole header. */
+.post-card-header {
+  position: relative;
+}
+
+.post-card-header h2 {
+  margin: 0 0 0.25rem;
+}
+
+.post-card-header button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.post-card-header button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Keyboard focus ring around the whole header */
+.post-card-header button:focus-visible {
+  outline: none;
+}
+
+.post-card-header:has(button:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0.5rem;
+  border-radius: 2px;
+}
+
+.post-card-header:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Arrow before the title, pointing down when open */
+.post-toggle-icon::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--color-accent);
+  transition: transform 200ms ease;
+}
+
+.post-card.open .post-toggle-icon::before {
+  transform: rotate(90deg);
+}
+
+.post-card-summary {
+  margin: 0;
+}
+
+/* Body: collapsed to zero height, grows to fit when open. Animating the grid
+   row from 0fr to 1fr slides it open without knowing its height. */
+.post-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.post-card.open .post-body {
+  grid-template-rows: 1fr;
+}
+
+.post-body-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.post-body-inner > .prose {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--color-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-body,
+  .post-toggle-icon::before {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------- post details */
+
+/* Date, tags and draft marker */
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.post-tag::before {
+  content: "#";
+}
+
+.post-draft {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+}
