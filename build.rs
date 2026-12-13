@@ -102,13 +102,16 @@ fn parse_post(path: &Path) -> Result<Post, String> {
     let slug = stem
         .strip_prefix(&format!("{date}-"))
         .ok_or_else(|| format!("file name must start with the post's date: `{date}-<slug>.md`"))?;
-    if slug.is_empty()
-        || !slug
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
-    {
+    if !is_simple_name(slug) {
         return Err(format!(
             "slug `{slug}` must be lowercase letters, digits and hyphens"
+        ));
+    }
+    // Tags follow the same rule, so `Rust` and `rust` can't become two
+    // different tags in the posts filter.
+    if let Some(tag) = meta.tags.iter().find(|tag| !is_simple_name(tag)) {
+        return Err(format!(
+            "tag `{tag}` must be lowercase letters, digits and hyphens"
         ));
     }
 
@@ -131,6 +134,15 @@ fn parse_post(path: &Path) -> Result<Post, String> {
         draft: meta.draft,
         html,
     })
+}
+
+/// Lowercase letters, digits and hyphens, and not empty: the rule for
+/// slugs and tags.
+fn is_simple_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
 /// Shift a heading one level down (`##` becomes `<h3>`). On the Posts page
