@@ -1,5 +1,5 @@
-//! A month calendar for picking a day. Days with posts are marked, and a
-//! picked range is shaded.
+//! A month calendar for picking a day. Some days can be marked with a dot
+//! (the posts filter marks days with posts), and a picked range is shaded.
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -11,7 +11,6 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys;
 
 use crate::dates::{Date, Month};
-use crate::posts::POSTS;
 
 const WEEKDAYS: [&str; 7] = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
@@ -31,6 +30,11 @@ pub fn Calendar(
     range: Signal<Option<(Date, Date)>>,
     /// The month to show first.
     open_at: Month,
+    /// Days to mark with a dot.
+    marked: StoredValue<HashSet<Date>>,
+    /// What a mark means, added to a marked day's name for screen readers,
+    /// e.g. "has posts".
+    marked_means: &'static str,
     on_pick: Callback<Date>,
 ) -> impl IntoView {
     let month = RwSignal::new(open_at);
@@ -83,7 +87,6 @@ pub fn Calendar(
     };
     let turn_page = move |months: i32| go_to(focus_day.get_untracked().add_months(months), false);
 
-    let post_dates: HashSet<Date> = POSTS.iter().map(|post| post.date).collect();
     let days = move || {
         let shown = month.get();
         let blanks = (0..shown.first_weekday())
@@ -92,9 +95,9 @@ pub fn Calendar(
         let days = (1..=shown.days())
             .map(|day| {
                 let date = shown.day(day);
-                let has_posts = post_dates.contains(&date);
-                let name = if has_posts {
-                    format!("{date}, has posts")
+                let is_marked = marked.with_value(|marked| marked.contains(&date));
+                let name = if is_marked {
+                    format!("{date}, {marked_means}")
                 } else {
                     date.to_string()
                 };
@@ -113,7 +116,7 @@ pub fn Calendar(
                     <button
                         type="button"
                         class="calendar-day"
-                        class:has-posts=has_posts
+                        class:marked=is_marked
                         class:picked=is_picked
                         class:in-range=in_range
                         class:range-end=range_end

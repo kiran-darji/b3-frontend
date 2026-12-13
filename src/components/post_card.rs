@@ -56,7 +56,7 @@ pub fn PostCard(
 
     view! {
         <article class="card post-card" id=id class:open=is_open hidden=move || !shown.get()>
-            <header class="post-card-header">
+            <header class="toggle-header post-card-header">
                 <h2>
                     <button
                         type="button"

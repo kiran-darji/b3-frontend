@@ -65,7 +65,7 @@ fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -
                 {row.curves.iter().map(|&curve| curve_view(curve)).collect_view()}
             </span>
             <span class="timeline-dot" aria-hidden="true"></span>
-            <div class="timeline-header">
+            <div class="toggle-header timeline-header">
                 <h2>
                     <button
                         type="button"
@@ -89,7 +89,7 @@ fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -
                     {job
                         .labels
                         .iter()
-                        .map(|label| view! { <span class="timeline-label">{*label}</span> })
+                        .map(|label| view! { <span class="tag timeline-label">{*label}</span> })
                         .collect_view()}
                 </p>
             </div>

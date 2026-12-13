@@ -3,56 +3,22 @@
 
 /* ------------------------------------------------------ expandable cards */
 
-/* The header (title, details, summary) is one big click target: the title
-   button's ::after stretches over the whole header. */
-.post-card-header {
-  position: relative;
-}
-
 /* When /posts#<slug> scrolls a post into view, stop below the sticky banner */
 .post-card {
   scroll-margin-top: calc(var(--banner-inset) + var(--banner-height) + 1rem);
 }
 
+/* The header (title, details, summary) is the click target; its shared
+   look (.toggle-header) is in expand.css */
 .post-card-header h2 {
   margin: 0 0 0.25rem;
 }
 
+/* Room for the arrow before the title */
 .post-card-header button {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.post-card-header button::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-/* Keyboard focus ring around the whole header */
-.post-card-header button:focus-visible {
-  outline: none;
-}
-
-.post-card-header:has(button:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: 0.5rem;
-  border-radius: 2px;
-}
-
-.post-card-header:hover h2 {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
 }
 
 /* Arrow before the title, pointing down when open */

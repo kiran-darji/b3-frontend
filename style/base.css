@@ -71,10 +71,16 @@ a {
   display: none !important;
 }
 
+/* Small rounded tag: skills, job labels, the Draft badge, filter chips and
+   tag choices. Each kind sets its own colours and padding on top. */
+.tag {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+}
+
 /* "Draft" marker on posts that only appear in `just serve` */
 .draft-badge {
-  padding: 0 0.5rem;
-  border: 2px solid var(--color-accent);
-  border-radius: 999px;
+  border-color: var(--color-accent);
   color: var(--color-text);
 }

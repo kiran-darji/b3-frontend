@@ -40,7 +40,7 @@ pub fn TagFilter(state: FilterState) -> impl IntoView {
                     .map(|(tag, count)| {
                         view! {
                             <li hidden=move || !visible(tag)>
-                                <label>
+                                <label class="tag">
                                     <input
                                         type="checkbox"
                                         prop:checked=move || {

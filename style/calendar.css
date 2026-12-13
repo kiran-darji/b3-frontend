@@ -1,6 +1,6 @@
 /* Month calendar (components/calendar.rs): month header with previous and
-   next buttons, then a grid of days. Days with posts get a dot; the picked
-   range is shaded with its ends filled. */
+   next buttons, then a grid of days. Marked days (with posts) get a dot;
+   the picked range is shaded with its ends filled. */
 
 .calendar {
   padding: 0.75rem;
@@ -67,8 +67,8 @@
   border-color: var(--color-border);
 }
 
-/* A dot under days that have posts */
-.calendar-day.has-posts::after {
+/* A dot under marked days (days with posts, in the posts filter) */
+.calendar-day.marked::after {
   content: "";
   position: absolute;
   bottom: 0.2rem;
@@ -92,7 +92,7 @@
   font-weight: 700;
 }
 
-.calendar-day.range-end.has-posts::after,
-.calendar-day.picked.has-posts::after {
+.calendar-day.range-end.marked::after,
+.calendar-day.picked.marked::after {
   background-color: var(--color-background);
 }
