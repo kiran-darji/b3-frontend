@@ -1,6 +1,7 @@
 /* Expanding bodies (components/expanding_body.rs), used by post cards and
    timeline jobs: collapsed to zero height, grown to fit when open. Animating
-   the grid row from 0fr to 1fr slides it open without knowing its height. */
+   the grid row from 0fr to 1fr slides it open without knowing its height.
+   Then the header that toggles it. */
 
 .expand-body {
   display: grid;
@@ -15,6 +16,46 @@
 .expand-body-inner {
   min-height: 0;
   overflow: hidden;
+}
+
+/* The header that opens it (a post card's, a timeline job's) is one big
+   click target: the title button's ::after stretches over the whole
+   header, which gets the focus ring and the hover underline. */
+.toggle-header {
+  position: relative;
+}
+
+.toggle-header button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle-header button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.toggle-header button:focus-visible {
+  outline: none;
+}
+
+.toggle-header:has(button:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 0.5rem;
+  border-radius: 2px;
+}
+
+.toggle-header:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 @media (prefers-reduced-motion: reduce) {

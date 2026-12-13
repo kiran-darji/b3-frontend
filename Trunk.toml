@@ -2,6 +2,8 @@
 [build]
 target = "index.html"
 dist = "dist"
+# Minify HTML, CSS and JS in release builds (`trunk build --release`)
+minify = "on_release"
 
 [serve]
 addresses = ["127.0.0.1"]

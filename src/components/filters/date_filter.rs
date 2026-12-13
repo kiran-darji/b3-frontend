@@ -1,5 +1,7 @@
 //! Date filter: a day on a calendar, or a range with a second calendar.
 
+use std::collections::HashSet;
+
 use leptos::prelude::*;
 
 use crate::components::calendar::Calendar;
@@ -17,6 +19,8 @@ pub fn DateFilter(filter: RwSignal<Filter>) -> impl IntoView {
     let newest = POSTS
         .first()
         .map_or(Date::new(2026, 1, 1), |post| post.date);
+    // Days with posts get a dot on the calendars.
+    let post_days = StoredValue::new(POSTS.iter().map(|post| post.date).collect::<HashSet<_>>());
     let end_open = RwSignal::new(false);
     let start = Signal::derive(move || filter.with(|filter| filter.start));
     let end = Signal::derive(move || filter.with(|filter| filter.end));
@@ -67,6 +71,8 @@ pub fn DateFilter(filter: RwSignal<Filter>) -> impl IntoView {
                     picked=start
                     range=range
                     open_at=newest.month_of()
+                    marked=post_days
+                    marked_means="has posts"
                     on_pick=pick_start
                 />
                 <Show when=move || end_open.get()>
@@ -75,6 +81,8 @@ pub fn DateFilter(filter: RwSignal<Filter>) -> impl IntoView {
                         picked=end
                         range=range
                         open_at=start.get_untracked().unwrap_or(newest).month_of()
+                        marked=post_days
+                        marked_means="has posts"
                         on_pick=pick_end
                     />
                 </Show>

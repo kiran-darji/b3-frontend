@@ -23,8 +23,6 @@
 
 .skills-group li {
   padding: 0.1rem 0.6rem;
-  border: 2px solid var(--color-border);
-  border-radius: 999px;
   background-color: var(--color-background);
   font-size: 0.9rem;
 }

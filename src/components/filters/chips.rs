@@ -82,7 +82,12 @@ fn Chip(
     children: Children,
 ) -> impl IntoView {
     view! {
-        <button type="button" class="filter-chip" aria-label=label on:click=move |_| on_remove()>
+        <button
+            type="button"
+            class="tag filter-chip"
+            aria-label=label
+            on:click=move |_| on_remove()
+        >
             {children()}
             <span aria-hidden="true">"×"</span>
         </button>

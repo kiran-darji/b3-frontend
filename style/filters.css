@@ -46,8 +46,7 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.1rem 0.6rem;
-  border: 2px solid var(--color-accent);
-  border-radius: 999px;
+  border-color: var(--color-accent);
   background-color: var(--color-accent-tint);
   color: inherit;
   font: inherit;
@@ -149,8 +148,6 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.15rem 0.6rem;
-  border: 2px solid var(--color-border);
-  border-radius: 999px;
   cursor: pointer;
 }
 

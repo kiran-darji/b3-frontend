@@ -47,7 +47,7 @@ pub fn SkillsPanel(open: RwSignal<bool>) -> impl IntoView {
                                 {group
                                     .skills
                                     .iter()
-                                    .map(|skill| view! { <li>{*skill}</li> })
+                                    .map(|skill| view! { <li class="tag">{*skill}</li> })
                                     .collect_view()}
                             </ul>
                         </div>

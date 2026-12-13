@@ -16,7 +16,7 @@ pub fn PostMeta(post: &'static Post) -> impl IntoView {
                 .iter()
                 .map(|tag| view! { <span class="post-tag">{*tag}</span> })
                 .collect_view()}
-            {post.draft.then(|| view! { <span class="draft-badge">"Draft"</span> })}
+            {post.draft.then(|| view! { <span class="tag draft-badge">"Draft"</span> })}
         </p>
     }
 }
