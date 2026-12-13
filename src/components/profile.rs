@@ -3,37 +3,15 @@
 
 use leptos::prelude::*;
 
-/// A link to an external profile or site.
-pub struct ProfileLink {
-    pub label: &'static str,
-    pub href: &'static str,
-}
-
-pub const PROFILE_NAME: &str = "Kiran Darji";
-
-/// What I work on, shown under the name separated by bars.
-pub const PROFILE_AREAS: &[&str] = &["AI/ML", "Data Science", "Optimisation", "Research"];
-
-/// The field, shown on its own line under the areas.
-pub const PROFILE_FIELD: &str = "Energy Sector";
+use crate::site::{
+    PROFILE_AREAS, PROFILE_FIELD, PROFILE_LINKS, PROFILE_NAME, PROFILE_PHOTO, PROFILE_PHOTO_SIZE,
+};
 
 /// The areas joined with bars. The non-breaking space before each bar
 /// stops a wrapped line from starting with a bar.
 fn areas_line() -> String {
     PROFILE_AREAS.join("\u{a0}| ")
 }
-
-/// Profile links, in display order.
-pub const PROFILE_LINKS: &[ProfileLink] = &[
-    ProfileLink {
-        label: "GitHub",
-        href: "https://github.com/kiran-darji",
-    },
-    ProfileLink {
-        label: "LinkedIn",
-        href: "https://www.linkedin.com/in/kiran-darji/",
-    },
-];
 
 /// Sidebar card with the author's photo, name, bio and links.
 #[component]
@@ -42,10 +20,10 @@ pub fn Profile() -> impl IntoView {
         <aside class="profile" aria-label="About the author">
             <img
                 class="profile-photo"
-                src="/public/profile.jpg"
+                src=PROFILE_PHOTO
                 alt=format!("Photo of {PROFILE_NAME}")
-                width="827"
-                height="827"
+                width=PROFILE_PHOTO_SIZE
+                height=PROFILE_PHOTO_SIZE
             />
             <h2 class="profile-name">{PROFILE_NAME}</h2>
             <p class="profile-bio">{areas_line()} <br /> {PROFILE_FIELD}</p>

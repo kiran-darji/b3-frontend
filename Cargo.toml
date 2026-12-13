@@ -2,7 +2,7 @@
 name = "b3-frontend"
 version = "0.1.0"
 edition = "2024"
-description = "Add your description here"
+description = "Breadboards, Bare metal, and Backpropagation: personal website (Leptos, client-side rendered)"
 readme = "README.md"
 publish = false
 

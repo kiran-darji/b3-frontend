@@ -3,7 +3,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-use crate::{NAV_LINKS, SITE_NAME};
+use crate::site::{NAV_LINKS, SITE_NAME};
 
 /// Top-of-page banner with the site name and a link for each page in
 /// [`NAV_LINKS`]. The link for the current page gets `aria-current="page"`.

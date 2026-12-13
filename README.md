@@ -22,19 +22,24 @@ just add X  # add a dependency (cargo add)
 ## Layout
 
 ```
-Cargo.toml        # package metadata + dependencies (like pyproject.toml)
-Cargo.lock        # exact resolved versions (like uv.lock)
-src/lib.rs        # library crate root: declare modules with `mod foo;`
-src/main.rs       # wasm entry point, mounts App to <body>
-index.html        # trunk entry point: links the wasm, CSS and assets
-Trunk.toml        # trunk build/serve settings
-style/main.css    # stylesheet (bundled by trunk)
-public/           # static files copied to dist/public/ as-is
-tests/            # integration tests (public API only)
+Cargo.toml              # package metadata + dependencies
+index.html              # trunk entry point: links the wasm, CSS and assets
+Trunk.toml              # trunk build/serve settings
+style/main.css          # stylesheet (bundled by trunk)
+public/                 # static files copied to dist/public/ as-is
+src/main.rs             # wasm entry point, mounts App to <body>
+src/lib.rs              # module list
+src/site.rs             # site content: name, nav links, profile, bio, links
+src/app.rs              # root component: router, page shell, routes
+src/components/         # pieces shared across pages (banner, profile)
+src/pages/              # one module per route (home, not found)
 ```
 
-Add a module: create `src/foo.rs`, then add `pub mod foo;` to `src/lib.rs`.
-For a nested module use `src/foo/mod.rs` or `src/foo.rs` + `src/foo/bar.rs`.
+To change what the site says (name, bio, links), edit `src/site.rs`.
+
+To add a page: create `src/pages/<name>.rs` and declare it in
+`src/pages/mod.rs`, add a `Link` to `NAV_LINKS` in `src/site.rs`, and add a
+matching `<Route>` in `src/app.rs`.
 
 ## Deployment
 
