@@ -12,10 +12,16 @@ pub const SITE_NAME: &str = "Breadboards, Bare metal, and Backpropagation";
 
 /// Banner navigation, in display order. To add a page, add a `Link` here
 /// and a matching `<Route>` in `app.rs`.
-pub const NAV_LINKS: &[Link] = &[Link {
-    label: "Home",
-    href: "/",
-}];
+pub const NAV_LINKS: &[Link] = &[
+    Link {
+        label: "Home",
+        href: "/",
+    },
+    Link {
+        label: "Posts",
+        href: "/posts",
+    },
+];
 
 pub const PROFILE_NAME: &str = "Kiran Darji";
 

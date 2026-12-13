@@ -31,8 +31,11 @@ src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
-src/components/         # pieces shared across pages (banner, profile)
-src/pages/              # one module per route (home, not found)
+src/components/         # pieces shared across pages (banner, profile, post details)
+src/pages/              # one module per route (home, posts, post, not found)
+src/posts.rs            # Post type + the generated list of posts
+build.rs                # turns content/posts/*.md into Rust data at build time
+content/posts/          # blog posts, one Markdown file each
 ```
 
 To change what the site says (name, bio, links), edit `src/site.rs`.
@@ -40,6 +43,34 @@ To change what the site says (name, bio, links), edit `src/site.rs`.
 To add a page: create `src/pages/<name>.rs` and declare it in
 `src/pages/mod.rs`, add a `Link` to `NAV_LINKS` in `src/site.rs`, and add a
 matching `<Route>` in `src/app.rs`.
+
+## Writing a post
+
+Each post is one Markdown file in `content/posts/`, named
+`YYYY-MM-DD-slug.md`. The slug becomes its address, `/posts/<slug>`. Start it
+with a TOML header between `+++` lines:
+
+```markdown
++++
+title = "Hello, world"
+date = 2026-12-20            # must match the date in the file name
+summary = "One or two sentences for the posts list (plain text)."
+tags = ["electronics"]       # optional
+draft = true                 # optional: shown in `just serve`, left out of releases
++++
+
+The body, in Markdown. The title is the page heading, so start sections at `##`.
+```
+
+- **Images**: put them in `public/posts/<slug>/` and link with
+  `![Alt text](/public/posts/<slug>/photo.jpg)`.
+- **Preview**: `just serve` rebuilds when a post changes, drafts included.
+- **Publish**: set `draft = false` (or remove it) and release as usual.
+
+`build.rs` renders the Markdown to HTML when the site is built, so the browser
+downloads finished HTML and no Markdown parser. A malformed post (bad header,
+or a file name that doesn't match its date) fails the build with its path.
+`content/posts/2026-12-13-first-post.md` is a working example to copy.
 
 ## Deployment
 

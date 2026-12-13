@@ -13,6 +13,9 @@
   --color-text: var(--onyx);
   --color-border: var(--onyx);
   --color-accent: var(--lobster-pink);
+  --color-muted: var(--espresso);
+  /* Faint tint of the text colour, for code blocks */
+  --color-tint: color-mix(in srgb, var(--color-text) 6%, transparent);
 }
 
 /* Any element given a border gets the border colour by default */
@@ -208,4 +211,118 @@ body {
   text-decoration-color: var(--color-accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+}
+
+/* ----------------------------------------------------------------- posts */
+
+/* Page heading above a list of cards, e.g. "Posts" */
+.page-title {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.post-summary h2 {
+  margin-bottom: 0.25rem;
+}
+
+.post-summary h2 a {
+  text-decoration: none;
+}
+
+.post-summary h2 a:hover {
+  text-decoration: underline;
+}
+
+/* Date, tags and draft marker */
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.post-tag::before {
+  content: "#";
+}
+
+.post-draft {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+}
+
+.post h1 {
+  margin-bottom: 0.25rem;
+}
+
+/* ----------------------------------------------------------------- prose */
+
+/* Body text of a post, rendered from Markdown */
+.prose {
+  line-height: 1.65;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin: 1.75em 0 0.5em;
+  line-height: 1.3;
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  border-radius: 4px;
+}
+
+.prose code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background-color: var(--color-tint);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  background-color: var(--color-tint);
+  line-height: 1.45;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-muted);
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-border);
+  text-align: left;
 }
