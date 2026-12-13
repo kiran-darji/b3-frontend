@@ -1,15 +1,16 @@
 /* Colour palette */
 :root {
-  --air-force-blue: #658e9c;
-  --evergreen: #041b15;
-  --beige: #efefd0;
-  --vibrant-coral: #eb5e55;
-  --espresso: #4c2719;
+  --grey: #7c7d85;
+  --onyx: #0e120e;
+  --antique-white: #f9eddc;
+  --lobster-pink: #eb5a55;
+  --espresso: #4c2119;
 
   /* Roles: use these in components rather than the raw colours */
-  --color-background: var(--beige);
-  --color-text: var(--evergreen);
-  --color-border: var(--evergreen);
+  --color-background: var(--antique-white);
+  --color-text: var(--onyx);
+  --color-border: var(--onyx);
+  --color-accent: var(--lobster-pink);
 }
 
 /* Any element given a border gets the border colour by default */
@@ -22,9 +23,91 @@
 body {
   font-family: system-ui, sans-serif;
   margin: 0;
-  padding: 2rem;
   background-color: var(--color-background);
   color: var(--color-text);
+}
+
+/* ---------------------------------------------------------------- layout */
+
+/* Page shell: banner on top, content fills the rest of the viewport */
+.site {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+/* Single column: one centred, readable-width column; sections stack
+   vertically and the reader just scrolls. */
+.content {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  box-sizing: border-box;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.card {
+  border: 2px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+
+.card > :first-child {
+  margin-top: 0;
+}
+
+/* ---------------------------------------------------------------- banner */
+
+/* Title and nav side by side; the nav wraps below on narrow screens.
+   Sticky, so the navigation stays reachable while scrolling the column */
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-background);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.25rem 2rem;
+  border-bottom: 3px solid var(--color-border);
+}
+
+.banner a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.banner-title {
+  font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.banner-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.banner-nav a {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid transparent;
+}
+
+.banner-nav a:hover,
+.banner-nav a[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
 }
 
 button {

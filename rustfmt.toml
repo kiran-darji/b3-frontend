@@ -1,0 +1,3 @@
+# Edition for rustfmt (required by leptosfmt, which runs rustfmt after
+# formatting view! macros). Keep in sync with Cargo.toml.
+edition = "2024"
