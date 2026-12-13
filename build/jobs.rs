@@ -31,8 +31,6 @@ struct FrontMatter {
     /// Short tags such as "placement" or "voluntary".
     #[serde(default)]
     labels: Vec<String>,
-    #[serde(default)]
-    draft: bool,
 }
 
 /// A month as `(year, month)`, so tuples compare in time order.
@@ -47,18 +45,14 @@ struct Job {
     end: Option<YearMonth>,
     alongside: Option<String>,
     labels: Vec<String>,
-    draft: bool,
     html: String,
 }
 
 /// Write `jobs.rs`: current jobs first, then by end month, most recent
 /// first (as on a CV); ties put main-line jobs before branches, then the
 /// latest start, then by slug.
-pub fn build(include_drafts: bool, out_dir: &Path) {
-    let mut jobs: Vec<Job> = content::load(DIR, parse)
-        .into_iter()
-        .filter(|job| include_drafts || !job.draft)
-        .collect();
+pub fn build(out_dir: &Path) {
+    let mut jobs = content::load(DIR, parse);
     check_alongside(&jobs);
     jobs.sort_by(|a, b| {
         end(b)
@@ -97,7 +91,6 @@ fn parse(path: &Path) -> Result<Job, String> {
         end,
         alongside: meta.alongside,
         labels: meta.labels,
-        draft: meta.draft,
         html: content::markdown_to_html(&body),
     })
 }
@@ -159,7 +152,7 @@ fn generate(jobs: &[Job]) -> String {
             .collect();
         writeln!(
             out,
-            "    Job {{ slug: {:?}, title: {:?}, company: {:?}, location: {:?}, start: {}, end: {end}, alongside: {:?}, labels: &[{}], draft: {}, html: {:?} }},",
+            "    Job {{ slug: {:?}, title: {:?}, company: {:?}, location: {:?}, start: {}, end: {end}, alongside: {:?}, labels: &[{}], html: {:?} }},",
             job.slug,
             job.title,
             job.company,
@@ -167,7 +160,6 @@ fn generate(jobs: &[Job]) -> String {
             month(job.start),
             job.alongside.as_deref(),
             labels.join(", "),
-            job.draft,
             job.html,
         )
         .expect("write to String");

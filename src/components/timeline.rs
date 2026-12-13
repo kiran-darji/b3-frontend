@@ -5,11 +5,11 @@
 use leptos::prelude::*;
 
 use crate::components::expanding_body::ExpandingBody;
-use crate::graph::{self, Curve, From, Line, Part, Row, Span, To};
 use crate::jobs::Job;
+use crate::timeline_graph::{self, Curve, From, Line, Part, Row, Span, To};
 
 /// The jobs in the order given (the most recent first), joined by lines
-/// laid out by [`graph::layout`].
+/// laid out by [`timeline_graph::layout`].
 #[component]
 pub fn Timeline(jobs: &'static [Job]) -> impl IntoView {
     let spans: Vec<Span> = jobs
@@ -20,13 +20,20 @@ pub fn Timeline(jobs: &'static [Job]) -> impl IntoView {
             end: job.end,
         })
         .collect();
-    let layout = graph::layout(&spans);
+    let layout = timeline_graph::layout(&spans);
     view! {
         <ol class="timeline" style=format!("--lanes: {}", layout.lanes)>
             {jobs
                 .iter()
                 .zip(layout.rows)
-                .map(|(job, row)| view! { <TimelineEntry job=job row=row /> })
+                .map(|(job, row)| {
+                    let alongside = job
+                        .alongside
+                        .and_then(|slug| jobs.iter().find(|main| main.slug == slug))
+                        .map(|main| main.title);
+                    // The title of the job this one ran alongside, if any.
+                    view! { <TimelineEntry job=job row=row alongside=alongside /> }
+                })
                 .collect_view()}
         </ol>
     }
@@ -35,9 +42,10 @@ pub fn Timeline(jobs: &'static [Job]) -> impl IntoView {
 /// One job: its dot and the lines and curves through its row, then the
 /// title, company and dates. Clicking anywhere on those toggles the
 /// description. The dot fills in while it's open; a current job's dot has
-/// an accent ring.
+/// an accent ring. `alongside` is the title of the job this one branches
+/// off, said to screen readers, which don't see the drawing.
 #[component]
-fn TimelineEntry(job: &'static Job, row: Row) -> impl IntoView {
+fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -> impl IntoView {
     let (is_open, set_open) = signal(false);
     let id = format!("job_{}", job.slug);
     let body_id = format!("{id}_body");
@@ -71,13 +79,18 @@ fn TimelineEntry(job: &'static Job, row: Row) -> impl IntoView {
                 <p class="timeline-meta">
                     <span class="timeline-company">{job.company}</span>
                     <span>{job.dates()}</span>
+                    {alongside
+                        .map(|title| {
+                            view! {
+                                <span class="visually-hidden">{format!("alongside {title}")}</span>
+                            }
+                        })}
                     {job.location.map(|location| view! { <span>{location}</span> })}
                     {job
                         .labels
                         .iter()
                         .map(|label| view! { <span class="timeline-label">{*label}</span> })
                         .collect_view()}
-                    {job.draft.then(|| view! { <span class="draft-badge">"Draft"</span> })}
                 </p>
             </div>
             <ExpandingBody id=body_id open=is_open.into() html=job.html />

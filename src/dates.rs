@@ -33,7 +33,7 @@ pub struct Date {
 
 impl Date {
     /// For dates already known to be real, such as a post's (checked by
-    /// `build.rs`).
+    /// `build/`).
     #[must_use]
     pub const fn new(year: i32, month: u32, day: u32) -> Self {
         Self { year, month, day }

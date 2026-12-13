@@ -1,6 +1,6 @@
 /* Experience timeline (components/timeline.rs): a vertical line joining a
    dot for each job, with git-style branches to the right for jobs that ran
-   alongside another. src/graph.rs works out, row by row, which lanes have
+   alongside another. src/timeline_graph.rs works out, row by row, which lanes have
    a line and where curves join and split; this places them. The dot fills
    in while the job is open; a current job's dot has an accent ring. */
 

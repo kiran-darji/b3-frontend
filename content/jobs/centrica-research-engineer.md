@@ -1,12 +1,9 @@
 +++
 title = "Research Engineer (Agentic AI & Energy Markets)"
-company = "Centrica"
+company = "Centrica (Energised Futures)"
 location = "London"
 start = "2024-06"
 +++
-
-From February to September 2025 I moved temporarily to a Cloud Engineer
-role (below), then returned to this one.
 
 ## Agentic AI and LLMs
 
@@ -39,7 +36,6 @@ role (below), then returned to this one.
 
 - Mentored graduate researchers through pair programming and code review.
 - Supervised four interns from scoping to final presentation, line managing
-  one through to a graduate scheme offer.
+  one of them.
 - Shaped team research strategy at the intersection of AI/ML and energy;
-  represented the company with industry and academic partners; interviewed
-  candidates at experienced, graduate and intern level.
+  represented the company with industry and academic partners.

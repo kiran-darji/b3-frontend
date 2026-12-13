@@ -65,7 +65,13 @@ a {
   border: 0;
 }
 
-/* "Draft" marker on posts and jobs that only appear in `just serve` */
+/* Elements given `hidden` stay hidden even when a class sets `display`
+   (panels, the active-filter row) */
+[hidden] {
+  display: none !important;
+}
+
+/* "Draft" marker on posts that only appear in `just serve` */
 .draft-badge {
   padding: 0 0.5rem;
   border: 2px solid var(--color-accent);

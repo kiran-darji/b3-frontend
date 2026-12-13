@@ -31,9 +31,6 @@
   font-size: 0.9rem;
 }
 
-.active-filters[hidden] {
-  display: none;
-}
 
 .active-filters-status {
   color: var(--color-muted);
@@ -88,9 +85,6 @@
   gap: 1.25rem;
 }
 
-.filter-panel[hidden] {
-  display: none;
-}
 
 .filter-group {
   min-width: 0;
