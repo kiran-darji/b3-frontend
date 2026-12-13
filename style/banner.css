@@ -1,0 +1,50 @@
+/* Sticky rounded banner: site name and navigation. */
+
+/* Title and nav side by side; the nav wraps below on narrow screens.
+   A rounded rectangle inset from the page edges by --banner-inset.
+   Sticky, so the navigation stays reachable while scrolling the column. */
+.banner {
+  position: sticky;
+  top: var(--banner-inset);
+  z-index: 10;
+  margin: var(--banner-inset) var(--banner-inset) 0;
+  background-color: var(--color-background);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.25rem clamp(1.25rem, 3vw, 2rem);
+  border: 3px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.banner a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.banner-title {
+  font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.banner-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.banner-nav a {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid transparent;
+}
+
+.banner-nav a:hover,
+.banner-nav a[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+}

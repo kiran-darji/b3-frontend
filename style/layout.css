@@ -1,0 +1,44 @@
+/* Page structure: shell, sidebar + central column grid, column stack. */
+
+/* Page shell: banner on top, page body fills the rest of the viewport.
+   A flex column, not a grid: a sticky grid item can only move within its
+   own row, which would stop the banner from staying pinned. */
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Page body: the profile and the central column.
+   Narrow screens: one column, profile stacked above the content.
+   Wide screens: three columns with the content centred and the profile
+   filling the space to its left (the right column is spare). */
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
+  align-content: start;
+  align-items: start;
+  gap: 2rem;
+  padding: 2rem 1.25rem 4rem;
+}
+
+@media (min-width: 60rem) {
+  .layout {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 44rem) minmax(0, 1fr);
+    justify-content: stretch;
+  }
+}
+
+/* Central column: one readable-width column; sections stack vertically
+   and the reader just scrolls. */
+.content {
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}

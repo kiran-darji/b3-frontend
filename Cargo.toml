@@ -37,3 +37,8 @@ codegen-units = 1
 # Small wasm bundle: optimise for size, no unwinding machinery.
 opt-level = "z"
 panic = "abort"
+
+[build-dependencies]
+pulldown-cmark = "0.13"
+serde = { version = "1", features = ["derive"] }
+toml = "1"

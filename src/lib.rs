@@ -4,10 +4,12 @@
 //! - `app`: the root component, page shell and routes
 //! - `components`: pieces shared across pages
 //! - `pages`: one module per route
+//! - `posts`: blog posts, generated from `content/posts/` by `build.rs`
 
 pub mod app;
 pub mod components;
 pub mod pages;
+pub mod posts;
 pub mod site;
 
 pub use app::App;

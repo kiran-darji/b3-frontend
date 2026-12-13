@@ -8,6 +8,8 @@ use crate::components::banner::Banner;
 use crate::components::profile::Profile;
 use crate::pages::home::Home;
 use crate::pages::not_found::NotFound;
+use crate::pages::post::Post;
+use crate::pages::posts::Posts;
 
 /// Root component, mounted to `<body>` by `src/main.rs`. Every page shares
 /// the banner and profile; the route picks what goes in the central column.
@@ -23,6 +25,8 @@ pub fn App() -> impl IntoView {
                     <main class="content">
                         <Routes fallback=NotFound>
                             <Route path=path!("/") view=Home />
+                            <Route path=path!("/posts") view=Posts />
+                            <Route path=path!("/posts/:slug") view=Post />
                         </Routes>
                     </main>
                 </div>
