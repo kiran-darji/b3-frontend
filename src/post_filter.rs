@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::posts::{Post, format_date};
+use crate::posts::{MONTHS, Post, format_date};
 
 /// The current filter. The default shows every post.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -22,6 +22,12 @@ impl Filter {
     #[must_use]
     pub fn is_active(&self) -> bool {
         !self.start.is_empty() || !self.tags.is_empty()
+    }
+
+    /// How many filters are on: the date counts as one, plus each tag.
+    #[must_use]
+    pub fn active_count(&self) -> usize {
+        usize::from(!self.start.is_empty()) + self.tags.len()
     }
 
     #[must_use]
@@ -55,6 +61,30 @@ impl Filter {
         })
     }
 
+    /// The date filter, short, for its chip: "5 Dec 2026", "5–13 Dec 2026",
+    /// "28 Nov – 5 Dec 2026" or "28 Dec 2026 – 3 Jan 2027".
+    #[must_use]
+    pub fn date_label(&self) -> Option<String> {
+        let (first, last) = self.date_range()?;
+        let (Some((y1, m1, d1)), Some((y2, m2, d2))) = (split_date(first), split_date(last)) else {
+            // Not a real date: show it as it is.
+            return Some(if first == last {
+                first.to_owned()
+            } else {
+                format!("{first} – {last}")
+            });
+        };
+        Some(if first == last {
+            format!("{d1} {m1} {y1}")
+        } else if (y1, m1) == (y2, m2) {
+            format!("{d1}–{d2} {m2} {y2}")
+        } else if y1 == y2 {
+            format!("{d1} {m1} – {d2} {m2} {y2}")
+        } else {
+            format!("{d1} {m1} {y1} – {d2} {m2} {y2}")
+        })
+    }
+
     fn matches_date(&self, date: &str) -> bool {
         self.date_range()
             .is_none_or(|(first, last)| (first..=last).contains(&date))
@@ -77,6 +107,16 @@ impl Filter {
             self.tags.push(tag);
         }
     }
+}
+
+/// `2026-12-05` → `("2026", "Dec", 5)`.
+fn split_date(iso: &str) -> Option<(&str, &'static str, u32)> {
+    let mut parts = iso.splitn(3, '-');
+    let year = parts.next()?;
+    let month: usize = parts.next()?.parse().ok()?;
+    let day = parts.next()?.parse().ok()?;
+    let name = MONTHS.get(month.checked_sub(1)?)?;
+    Some((year, &name[..3], day))
 }
 
 /// Every tag used by `posts`, alphabetically, with how many posts use it.
@@ -198,6 +238,35 @@ mod tests {
         };
         assert!(!both.matches(&RUST));
         assert!(!both.matches(&LEPTOS));
+    }
+
+    #[test]
+    fn counts_active_filters() {
+        assert_eq!(Filter::default().active_count(), 0);
+        let filter = Filter {
+            tags: vec!["rust", "leptos"],
+            ..dates("2026-12-05", "2026-12-13")
+        };
+        assert_eq!(filter.active_count(), 3);
+    }
+
+    #[test]
+    fn short_date_labels() {
+        let label = |start, end| dates(start, end).date_label();
+        assert_eq!(label("", ""), None);
+        assert_eq!(label("2026-12-05", "").as_deref(), Some("5 Dec 2026"));
+        assert_eq!(
+            label("2026-12-13", "2026-12-05").as_deref(),
+            Some("5–13 Dec 2026")
+        );
+        assert_eq!(
+            label("2026-11-28", "2026-12-05").as_deref(),
+            Some("28 Nov – 5 Dec 2026")
+        );
+        assert_eq!(
+            label("2026-12-28", "2027-01-03").as_deref(),
+            Some("28 Dec 2026 – 3 Jan 2027")
+        );
     }
 
     #[test]
