@@ -35,3 +35,50 @@ tests/            # integration tests (public API only)
 
 Add a module: create `src/foo.rs`, then add `pub mod foo;` to `src/lib.rs`.
 For a nested module use `src/foo/mod.rs` or `src/foo.rs` + `src/foo/bar.rs`.
+
+## Deployment
+
+The site deploys to GitHub Pages on the custom domain
+<https://kiran-darji-b3-blog.com/> via `.github/workflows/deploy.yml`.
+Only the `release` branch deploys: pushing to `main` (the dev branch) never
+does, and the `github-pages` environment only accepts deployments from `release`.
+
+To deploy the current `main`:
+
+```sh
+git push origin main:release   # fast-forwards release to main and triggers the deploy
+gh run watch                   # follow the deploy run
+```
+
+To redeploy without new commits, run the workflow from the Actions tab
+(or `gh workflow run deploy.yml --ref release`).
+
+The workflow builds with `trunk build --release --public-url /` because the
+site is served from the root of its own domain. `dist/index.html` is also
+copied to `404.html` so unknown paths load the app. To preview the production
+build locally, run `just release` and serve `dist/`.
+
+### Custom domain
+
+`CNAME` records the domain. With an Actions-based Pages deploy, GitHub ignores
+a `CNAME` file in the build output, so the domain is set in repo settings
+instead. One-time setup:
+
+1. **Verify the domain** (prevents takeover): GitHub → Settings → Pages →
+   *Add a domain*, then add the TXT record it shows at your DNS provider.
+2. **DNS records** at your registrar:
+
+   | Type | Name | Value |
+   |------|------|-------|
+   | A    | `@`   | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+   | AAAA | `@`   | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+   | CNAME | `www` | `kiran-darji.github.io` |
+
+3. **Point Pages at it**:
+   `gh api -X PUT repos/kiran-darji/b3-frontend/pages -f cname=kiran-darji-b3-blog.com`
+4. Once the certificate is issued (can take up to an hour), enforce HTTPS:
+   `gh api -X PUT repos/kiran-darji/b3-frontend/pages -F https_enforced=true`
+
+Until the domain is set up, the site is only reachable at
+`https://kiran-darji.github.io/b3-frontend/`, where it will not load: the build
+uses `/` as its base path, so its assets resolve to the wrong place.
