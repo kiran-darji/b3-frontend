@@ -1,5 +1,6 @@
-//! Blog posts, generated at build time by `build.rs` from the Markdown files
-//! in `content/posts/`. See the README for how to write a post.
+//! Blog posts, generated at build time by `build/posts.rs` from the
+//! Markdown files in `content/posts/`. See the README for how to write a
+//! post.
 
 use crate::dates::Date;
 

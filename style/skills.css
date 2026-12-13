@@ -1,0 +1,33 @@
+/* The Experience page's skills panel (components/skills.rs): each group's
+   name, then its skills as tags. */
+
+.skills-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.skills-panel[hidden] {
+  display: none;
+}
+
+.skills-group h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.skills-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills-group li {
+  padding: 0.1rem 0.6rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-background);
+  font-size: 0.9rem;
+}

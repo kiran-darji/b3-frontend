@@ -3,6 +3,7 @@
 
 use leptos::prelude::*;
 
+use crate::components::expanding_body::ExpandingBody;
 use crate::components::post_meta::PostMeta;
 use crate::posts::Post;
 
@@ -27,9 +28,8 @@ pub fn card_id(slug: &str) -> String {
 /// - `shown`: hides the card (filtered out) without removing it, so an
 ///   open post stays open
 ///
-/// The body's HTML, images included, is only added to the page the first
-/// time the post is opened, so collapsed posts cost nothing to load. After
-/// that it stays (hidden and `inert` while collapsed) so it can animate.
+/// The body only loads the first time the post is opened (see
+/// [`ExpandingBody`]).
 #[component]
 pub fn PostCard(
     post: &'static Post,
@@ -39,11 +39,9 @@ pub fn PostCard(
     #[prop(into)] shown: Signal<bool>,
 ) -> impl IntoView {
     let (is_open, set_open) = signal(open);
-    let (rendered, set_rendered) = signal(open);
 
     Effect::new(move |_| {
         if open_request.get() == Some(post.slug) {
-            set_rendered.set(true);
             set_open.set(true);
         }
     });
@@ -53,9 +51,6 @@ pub fn PostCard(
     let toggle = move |_| {
         let opening = !is_open.get_untracked();
         set_open.set(opening);
-        if opening {
-            set_rendered.set(true);
-        }
         on_toggle.run((post.slug, opening));
     };
 
@@ -76,18 +71,7 @@ pub fn PostCard(
                 <PostMeta post=post />
                 <p class="post-card-summary">{post.summary}</p>
             </header>
-            <div class="post-body" id=body_id inert=move || !is_open.get()>
-                <div class="post-body-inner">
-                    {move || {
-                        rendered
-                            .get()
-                            .then(|| {
-                                // Rendered from the post's Markdown at build time (build.rs).
-                                view! { <div class="prose" inner_html=post.html></div> }
-                            })
-                    }}
-                </div>
-            </div>
+            <ExpandingBody id=body_id open=is_open.into() html=post.html />
         </article>
     }
 }

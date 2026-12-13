@@ -5,6 +5,8 @@ edition = "2024"
 description = "Breadboards, Bare metal, and Backpropagation: personal website (Leptos, client-side rendered)"
 readme = "README.md"
 publish = false
+# Turns content/ (posts, jobs) into Rust data; see build/main.rs.
+build = "build/main.rs"
 
 # Library crate: src/lib.rs (all logic lives here, so it is testable).
 [lib]

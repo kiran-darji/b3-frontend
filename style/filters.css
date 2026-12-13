@@ -1,41 +1,14 @@
 /* Posts filters: the Filter button, active-filter chips, and the panel
-   (date and tags), which is hidden until the button opens it. The
-   calendars inside it are styled in calendar.css. */
+   (date and tags), which is hidden until the button opens it. The shared
+   button and panel look is in panel.css; the calendars are styled in
+   calendar.css. */
 
 /* -------------------------------------------------------- button, chips */
 
-/* Pill-shaped toggle; accent outline when filters are on */
-.filter-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.9rem;
-  border: 2px solid var(--color-border);
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.filter-button:hover,
-.filter-button[aria-expanded="true"] {
-  background-color: var(--color-tint);
-}
-
+/* The button's look (.pill-button) is in panel.css; accent outline when
+   filters are on */
 .filter-button.active {
   border-color: var(--color-accent);
-}
-
-.filter-button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.filter-icon {
-  width: 1em;
-  height: 1em;
-  fill: var(--color-accent);
 }
 
 .filter-count {
@@ -109,12 +82,10 @@
 /* ------------------------------------------------------------------ panel */
 
 /* A tinted area with no outline, so it doesn't read as another post */
+/* The panel's look (.panel) is in panel.css */
 .filter-panel {
   display: grid;
   gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 8px;
-  background-color: var(--color-tint);
 }
 
 .filter-panel[hidden] {

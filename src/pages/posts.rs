@@ -32,8 +32,8 @@ pub fn Posts() -> impl IntoView {
                 view! {
                     // Heading with the Filter button, then the chips and the
                     // panel, kept close together rather than spaced like posts.
-                    <div class="posts-controls">
-                        <div class="posts-header">
+                    <div class="page-controls">
+                        <div class="page-header">
                             <h1 class="page-title">"Posts"</h1>
                             <FilterButton state=filters />
                         </div>

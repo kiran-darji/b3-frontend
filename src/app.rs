@@ -6,6 +6,7 @@ use leptos_router::path;
 
 use crate::components::banner::Banner;
 use crate::components::profile::Profile;
+use crate::pages::experience::Experience;
 use crate::pages::home::Home;
 use crate::pages::not_found::NotFound;
 use crate::pages::posts::Posts;
@@ -25,6 +26,7 @@ pub fn App() -> impl IntoView {
                         <Routes fallback=NotFound>
                             <Route path=path!("/") view=Home />
                             <Route path=path!("/posts") view=Posts />
+                            <Route path=path!("/experience") view=Experience />
                         </Routes>
                     </main>
                 </div>

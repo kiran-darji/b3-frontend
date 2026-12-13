@@ -1,0 +1,217 @@
+/* Experience timeline (components/timeline.rs): a vertical line joining a
+   dot for each job, with git-style branches to the right for jobs that ran
+   alongside another. src/graph.rs works out, row by row, which lanes have
+   a line and where curves join and split; this places them. The dot fills
+   in while the job is open; a current job's dot has an accent ring. */
+
+.timeline {
+  /* Dot size; how far down its entry the dot sits (lines it up with the
+     middle of the title's first line); the gap below each entry, where
+     branches curve; the distance between lanes. --lanes is set inline. */
+  --dot-size: 1.25rem;
+  --dot-top: 0.15rem;
+  --dot-middle: calc(var(--dot-top) + var(--dot-size) / 2);
+  --gap: 2rem;
+  --lane-step: 1.5rem;
+  --line-width: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Text starts after the widest row's lanes, so all titles line up */
+.timeline-entry {
+  position: relative;
+  padding: 0 0 var(--gap)
+    calc((var(--lanes) - 1) * var(--lane-step) + var(--dot-size) + 1.25rem);
+}
+
+.timeline-entry:last-child:not(.uses-gap) {
+  padding-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- graph */
+
+.timeline-graph {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Straight pieces, centred on their lane (--lane), from the top of the
+   row or the dot, to the dot, the start of the gap or the bottom */
+.timeline-line {
+  position: absolute;
+  left: calc(var(--lane) * var(--lane-step) + (var(--dot-size) - var(--line-width)) / 2);
+  width: var(--line-width);
+  background-color: var(--color-border);
+}
+
+.timeline-line.from-top {
+  top: 0;
+}
+
+.timeline-line.from-dot {
+  top: var(--dot-middle);
+}
+
+.timeline-line.to-bottom {
+  bottom: 0;
+}
+
+.timeline-line.to-gap {
+  bottom: var(--gap);
+}
+
+.timeline-line.to-dot {
+  height: var(--dot-middle);
+}
+
+/* Curves fill the gap below the row (or half of it, when a branch splits
+   off just after another joins), between lanes --from and --to */
+.timeline-curve {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--from) * var(--lane-step) + var(--dot-size) / 2);
+  width: calc((var(--to) - var(--from)) * var(--lane-step));
+  height: var(--gap);
+  overflow: visible;
+}
+
+.timeline-curve.top-half {
+  bottom: calc(var(--gap) / 2);
+  height: calc(var(--gap) / 2);
+}
+
+.timeline-curve.bottom-half {
+  height: calc(var(--gap) / 2);
+}
+
+.timeline-curve path {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: var(--line-width);
+  vector-effect: non-scaling-stroke;
+}
+
+/* Branches are drawn more quietly than the main line */
+.timeline-line.branch {
+  background-color: var(--color-muted);
+}
+
+.timeline-dot {
+  position: absolute;
+  z-index: 1;
+  top: var(--dot-top);
+  left: calc(var(--lane) * var(--lane-step));
+  box-sizing: border-box;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: var(--line-width) solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-background);
+  transition: background-color 200ms ease;
+}
+
+.timeline-entry.branch .timeline-dot {
+  border-color: var(--color-muted);
+}
+
+.timeline-entry.current .timeline-dot {
+  border-color: var(--color-accent);
+}
+
+.timeline-entry.open .timeline-dot {
+  background-color: var(--color-accent);
+}
+
+/* The header (title, company, dates) is one big click target: the title
+   button's ::after stretches over it, as on the post cards. */
+.timeline-header {
+  position: relative;
+}
+
+.timeline-header h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+.timeline-header button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.timeline-header button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.timeline-header button:focus-visible {
+  outline: none;
+}
+
+.timeline-header:has(button:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 0.5rem;
+  border-radius: 2px;
+}
+
+.timeline-header:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* Company, dates, location */
+.timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* "placement", "voluntary" */
+.timeline-label {
+  padding: 0 0.5rem;
+  border: 2px solid var(--color-muted);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.timeline-company {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.timeline .expand-body-inner > .prose {
+  margin-top: 0.75rem;
+}
+
+/* Section headings in a description sit under the job title, which is
+   smaller than a post's, so they're smaller too */
+.timeline .prose h3 {
+  margin-top: 1.25em;
+  font-size: 1.05rem;
+}
+
+/* Each job is an item of the timeline's list, so browsers would style a
+   list in its description as a nested one (hollow bullets) */
+.timeline .prose ul {
+  list-style-type: disc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-dot {
+    transition: none;
+  }
+}

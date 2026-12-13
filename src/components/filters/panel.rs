@@ -11,7 +11,7 @@ pub fn FilterPanel(state: FilterState) -> impl IntoView {
     let FilterState { filter, open, .. } = state;
     view! {
         <div
-            class="filter-panel"
+            class="panel filter-panel"
             id=PANEL_ID
             role="region"
             aria-label="Filter posts"

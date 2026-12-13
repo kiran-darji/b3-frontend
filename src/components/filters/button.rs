@@ -18,7 +18,7 @@ pub fn FilterButton(state: FilterState) -> impl IntoView {
     view! {
         <button
             type="button"
-            class="filter-button"
+            class="pill-button filter-button"
             class:active=move || { count() > 0 }
             aria-expanded=move || open.get().to_string()
             aria-controls=PANEL_ID
@@ -26,7 +26,7 @@ pub fn FilterButton(state: FilterState) -> impl IntoView {
             on:click=move |_| open.update(|open| *open = !*open)
         >
             // Funnel
-            <svg class="filter-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <svg class="pill-icon" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M1.5 2.5h13l-5 6v5l-3-1.5v-3.5z" />
             </svg>
             "Filter"

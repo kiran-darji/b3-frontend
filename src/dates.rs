@@ -129,8 +129,8 @@ pub fn short_range(first: Date, last: Date) -> String {
     }
 }
 
-/// One calendar month.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// One calendar month. Ordered by time (the fields are compared in order).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Month {
     pub year: i32,
     /// 1 to 12.
@@ -198,6 +198,12 @@ impl Month {
     #[must_use]
     pub fn label(self) -> String {
         format!("{} {}", MONTHS[(self.month - 1) as usize], self.year)
+    }
+
+    /// e.g. "Dec 2026".
+    #[must_use]
+    pub fn short_label(self) -> String {
+        format!("{} {}", &MONTHS[(self.month - 1) as usize][..3], self.year)
     }
 
     /// A day in this month.
@@ -300,6 +306,8 @@ mod tests {
     #[test]
     fn month_labels() {
         assert_eq!(month(2026, 12).label(), "December 2026");
+        assert_eq!(month(2026, 9).short_label(), "Sep 2026");
+        assert!(month(2026, 12) < month(2027, 1));
         assert_eq!(month(2026, 12).day(5), Date::new(2026, 12, 5));
     }
 }
