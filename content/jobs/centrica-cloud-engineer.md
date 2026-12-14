@@ -15,3 +15,5 @@ labels = ["secondment"]
 - Built and released an Azure Document Intelligence (OCR) pipeline that
   digitises handwritten customer agreements into a CRM, removing thousands of
   hours of manual work.
+- Carried out operational duties, completing internal ticket requests to
+  implement services, which required communicating with diverse stakeholders.
