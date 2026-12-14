@@ -24,10 +24,20 @@
   text-decoration: none;
 }
 
+/* Logo and site name side by side; the logo scales with the title text. */
 .banner-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
+}
+
+.banner-logo {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
 }
 
 .banner-nav ul {

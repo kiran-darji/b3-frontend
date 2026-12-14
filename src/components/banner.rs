@@ -1,4 +1,4 @@
-//! Site banner: the site name and the page navigation.
+//! Site banner: the logo, the site name and the page navigation.
 
 use leptos::ev;
 use leptos::html;
@@ -9,7 +9,7 @@ use leptos_router::components::A;
 
 use crate::site::{NAV_LINKS, SITE_NAME};
 
-/// Top-of-page banner with the site name and a link for each page in
+/// Top-of-page banner with the logo, the site name and a link for each page in
 /// [`NAV_LINKS`]. The link for the current page gets `aria-current="page"`.
 ///
 /// It also publishes its height as the CSS variable `--banner-height` on
@@ -42,6 +42,8 @@ pub fn Banner() -> impl IntoView {
     view! {
         <header class="banner" node_ref=banner>
             <A href="/" attr:class="banner-title">
+                // Decorative: the link's name is the site name beside it.
+                <img class="banner-logo" src="/public/favicon.svg" alt="" />
                 {SITE_NAME}
             </A>
             <nav class="banner-nav" aria-label="Main">
