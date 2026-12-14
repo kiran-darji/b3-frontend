@@ -135,7 +135,7 @@ skills by group. Edit them in `src/skills.rs`.
 ## Deployment
 
 The site deploys to GitHub Pages on the custom domain
-<https://kiran-darji-b3-blog.com/> via `.github/workflows/deploy.yml`.
+<https://kiran-darji-b3.com/> via `.github/workflows/deploy.yml`.
 Only the `release` branch deploys: pushing to `main` (the dev branch) never
 does, and the `github-pages` environment only accepts deployments from `release`.
 
@@ -156,6 +156,8 @@ build locally, run `just release` and serve `dist/`.
 
 ### Custom domain
 
+The domain isn't registered yet: buy it before the setup below.
+
 `CNAME` records the domain. With an Actions-based Pages deploy, GitHub ignores
 a `CNAME` file in the build output, so the domain is set in repo settings
 instead. One-time setup:
@@ -171,7 +173,7 @@ instead. One-time setup:
    | CNAME | `www` | `kiran-darji.github.io` |
 
 3. **Point Pages at it**:
-   `gh api -X PUT repos/kiran-darji/b3-frontend/pages -f cname=kiran-darji-b3-blog.com`
+   `gh api -X PUT repos/kiran-darji/b3-frontend/pages -f cname=kiran-darji-b3.com`
 4. Once the certificate is issued (can take up to an hour), enforce HTTPS:
    `gh api -X PUT repos/kiran-darji/b3-frontend/pages -F https_enforced=true`
 
