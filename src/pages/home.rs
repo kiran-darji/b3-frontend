@@ -10,7 +10,7 @@ pub fn Home() -> impl IntoView {
             <article class="card">
                 <h1>"Welcome"</h1>
                 <p>
-                    "Hi, I'm Kiran. By day I work on AI/ML, data science and optimisation in the energy sector."
+                    "Hello! My name is Kiran, and I am a Python developer and research engineer in the energy sector, where I work on AI/ML and optimisation problems."
                 </p>
                 <p>
                     "Outside of work, I build projects at home that span electronics, embedded systems and machine learning: wiring up circuits on breadboards, writing code that runs on bare metal, and training models."
