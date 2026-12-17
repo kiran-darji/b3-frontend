@@ -46,11 +46,11 @@ src/filter.rs           # filtering posts by date and tags (logic, tested)
 src/dates.rs            # Date type and calendar arithmetic (tested)
 src/jobs.rs             # Job type + the generated list of jobs
 src/timeline_graph.rs   # lays out the timeline's branches (tested)
-src/skills.rs           # the skills on the Experience page (edit here)
+src/skills.rs           # the skills on the Career page (edit here)
 build/                  # build script: turns content/ into Rust data at build time
                         #   (content.rs shared, posts.rs, jobs.rs)
 content/posts/          # blog posts, one Markdown file each
-content/jobs/           # jobs for the Experience page, one Markdown file each
+content/jobs/           # jobs for the Career page, one Markdown file each
 ```
 
 To change what the site says (name, bio, links), edit `src/site.rs`.
@@ -96,7 +96,7 @@ example to copy.
 
 ## Adding a job
 
-Each job on the Experience page is one Markdown file in `content/jobs/`,
+Each job on the Career page is one Markdown file in `content/jobs/`,
 named `<slug>.md` (lowercase letters, digits and hyphens). They're shown as
 on a CV: current jobs first, then by end month, most recent first. Start the file with a TOML header between
 `+++` lines:
@@ -129,7 +129,7 @@ fails. Jobs without `alongside` share the main line. If one branch ends
 just before the next begins, they share a lane: the first joins back, then
 the next splits off.
 
-The **Skills** button beside the Experience heading opens a panel listing
+The **Skills** button beside the Career heading opens a panel listing
 skills by group. Edit them in `src/skills.rs`.
 
 ## Deployment

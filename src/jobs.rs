@@ -1,4 +1,4 @@
-//! Job history for the Experience page, generated at build time by
+//! Job history for the Career page, generated at build time by
 //! `build/jobs.rs` from the Markdown files in `content/jobs/`. See the
 //! README for how to add a job.
 

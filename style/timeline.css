@@ -1,4 +1,4 @@
-/* Experience timeline (components/timeline.rs): a vertical line joining a
+/* Career timeline (components/timeline.rs): a vertical line joining a
    dot for each job, with git-style branches to the right for jobs that ran
    alongside another. src/timeline_graph.rs works out, row by row, which lanes have
    a line and where curves join and split; this places them. The dot fills

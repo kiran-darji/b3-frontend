@@ -1,4 +1,4 @@
-//! The Experience page's timeline: a vertical line with a dot for each job,
+//! The Career page's timeline: a vertical line with a dot for each job,
 //! and git-style branches for jobs that ran alongside another. Clicking a
 //! job expands it in place to show its description.
 
@@ -41,9 +41,10 @@ pub fn Timeline(jobs: &'static [Job]) -> impl IntoView {
 
 /// One job: its dot and the lines and curves through its row, then the
 /// title, company and dates. Clicking anywhere on those toggles the
-/// description. The dot fills in while it's open; a current job's dot has
-/// an accent ring. `alongside` is the title of the job this one branches
-/// off, said to screen readers, which don't see the drawing.
+/// description; the arrow before the title points down while it's open,
+/// and the dot fills in. A current job's dot has an accent ring.
+/// `alongside` is the title of the job this one branches off, said to
+/// screen readers, which don't see the drawing.
 #[component]
 fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -> impl IntoView {
     let (is_open, set_open) = signal(false);
@@ -73,6 +74,7 @@ fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -
                         aria-controls=body_id.clone()
                         on:click=move |_| set_open.update(|open| *open = !*open)
                     >
+                        <span class="toggle-icon" aria-hidden="true"></span>
                         {job.title}
                     </button>
                 </h2>

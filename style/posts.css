@@ -9,28 +9,9 @@
 }
 
 /* The header (title, details, summary) is the click target; its shared
-   look (.toggle-header) is in expand.css */
+   look (.toggle-header, and the arrow before the title) is in expand.css */
 .post-card-header h2 {
   margin: 0 0 0.25rem;
-}
-
-/* Room for the arrow before the title */
-.post-card-header button {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-/* Arrow before the title, pointing down when open */
-.post-toggle-icon::before {
-  content: "▸";
-  display: inline-block;
-  color: var(--color-accent);
-  transition: transform 200ms ease;
-}
-
-.post-card.open .post-toggle-icon::before {
-  transform: rotate(90deg);
 }
 
 .post-card-summary {
@@ -42,12 +23,6 @@
   margin-top: 1.25rem;
   padding-top: 1.25rem;
   border-top: 2px solid var(--color-border);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .post-toggle-icon::before {
-    transition: none;
-  }
 }
 
 /* ------------------------------------------------------- post details */

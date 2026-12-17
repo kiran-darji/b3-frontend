@@ -1,12 +1,12 @@
 //! Root component: router, page shell and routes.
 
 use leptos::prelude::*;
-use leptos_router::components::{Route, Router, Routes};
+use leptos_router::components::{Redirect, Route, Router, Routes};
 use leptos_router::path;
 
 use crate::components::banner::Banner;
 use crate::components::profile::Profile;
-use crate::pages::experience::Experience;
+use crate::pages::career::Career;
 use crate::pages::home::Home;
 use crate::pages::not_found::NotFound;
 use crate::pages::posts::Posts;
@@ -26,7 +26,12 @@ pub fn App() -> impl IntoView {
                         <Routes fallback=NotFound>
                             <Route path=path!("/") view=Home />
                             <Route path=path!("/posts") view=Posts />
-                            <Route path=path!("/experience") view=Experience />
+                            <Route path=path!("/career") view=Career />
+                            // The Career page's old address, for links to it
+                            <Route
+                                path=path!("/experience")
+                                view=|| view! { <Redirect path="/career" /> }
+                            />
                         </Routes>
                     </main>
                 </div>

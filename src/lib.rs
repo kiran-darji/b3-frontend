@@ -6,8 +6,8 @@
 //! - `pages`: one module per route
 //! - `posts`: blog posts, generated from `content/posts/` by `build/`
 //! - `jobs`: job history, generated from `content/jobs/` by `build/`
-//! - `skills`: the skills on the Experience page
-//! - `timeline_graph`: lays out the Experience timeline's branches (tested)
+//! - `skills`: the skills on the Career page
+//! - `timeline_graph`: lays out the Career timeline's branches (tested)
 //! - `filter`: filtering posts by date and tags
 //! - `dates`: the `Date` type and calendar arithmetic
 
