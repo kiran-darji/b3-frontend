@@ -17,6 +17,7 @@ just test   # run tests
 just lint   # format check (cargo fmt + leptosfmt) and clippy
 just fmt    # auto-format (leptosfmt, then cargo fmt)
 just add X  # add a dependency (cargo add)
+just stats  # download the live analytics snapshot (see Analytics page below)
 ```
 
 `dist/` is plain HTML, JS, wasm and CSS: deploy it to any static host.
@@ -32,25 +33,30 @@ index.html              # trunk entry point: links the wasm, CSS and assets
 Trunk.toml              # trunk build/serve settings
 style/                  # stylesheets, one per area, linked in order in index.html:
                         #   base, layout, banner, profile, card, expand, panel,
-                        #   posts, filters, calendar, timeline, skills, prose
+                        #   posts, filters, calendar, timeline, skills, prose,
+                        #   analytics
 public/                 # static files copied to dist/public/ as-is
 src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
 src/components/         # UI pieces: banner, profile, post card and details,
-                        #   calendar, filters/ (the posts filter controls)
-src/pages/              # one module per route (home, posts, not found)
+                        #   calendar, charts, filters/ (the posts filter controls)
+src/pages/              # one module per route (home, posts, career, analytics,
+                        #   not found)
 src/posts.rs            # Post type + the generated list of posts
 src/filter.rs           # filtering posts by date and tags (logic, tested)
 src/dates.rs            # Date type and calendar arithmetic (tested)
 src/jobs.rs             # Job type + the generated list of jobs
 src/timeline_graph.rs   # lays out the timeline's branches (tested)
 src/skills.rs           # the skills on the Career page (edit here)
+src/stats.rs            # Stats types + the generated analytics snapshot (tested)
+scripts/fetch_stats.py  # fetches the analytics snapshot (run daily by stats.yml)
 build/                  # build script: turns content/ into Rust data at build time
-                        #   (content.rs shared, posts.rs, jobs.rs)
+                        #   (content.rs shared, posts.rs, jobs.rs, stats.rs)
 content/posts/          # blog posts, one Markdown file each
 content/jobs/           # jobs for the Career page, one Markdown file each
+content/stats.sample.json  # made-up analytics, for `just serve` without a snapshot
 ```
 
 To change what the site says (name, bio, links), edit `src/site.rs`.
@@ -200,3 +206,59 @@ hostname in the dashboard.
 The site only works on the custom domain: at
 `https://kiran-darji.github.io/b3-frontend/` it will not load, because the build
 uses `/` as its base path, so its assets resolve to the wrong place.
+
+### Analytics page
+
+`/analytics` shows visits to this site (from Cloudflare Web Analytics) and my
+public GitHub repos: the contribution calendar, languages, stars and forks, and
+repo traffic (views, clones, referrers, popular pages). All of it is free.
+
+**Showing or hiding it:** set `SHOW_ANALYTICS` in `src/site.rs` and redeploy.
+It's `false` for now: the banner has no Analytics link and `/analytics` shows
+"Page not found", but the content is still rendered into the page, hidden, in
+`<section id="analytics" hidden>`. The site is rendered by wasm, so a scraper
+has to run JavaScript (a headless browser such as Playwright) to see it; a
+plain HTTP fetch (`curl`) gets the empty `index.html`, as for every page.
+
+**Public repos only:** the repos, languages and traffic come from my public,
+non-fork repos. The contribution calendar counts only contributions (commits,
+issues, pull requests, reviews, new repos) to my own public repos. It's built
+from GitHub's per-repo breakdown, because GitHub's ready-made calendar, fetched
+with my token, also counts private repos.
+
+The numbers can't be fetched from the browser (the APIs need tokens), so they're
+fetched once a day and built into the site:
+
+1. `.github/workflows/stats.yml` runs daily at 05:17 UTC (or from the Actions
+   tab). It runs `scripts/fetch_stats.py`, which writes a snapshot,
+   `stats.json`, and commits it to the **`stats` branch** (only that file; it
+   keeps `main` and `release` free of daily commits). Then it starts the deploy.
+2. The deploy copies `stats.json` to `content/stats.json`, and `build/stats.rs`
+   turns it into Rust data, the same way as posts and jobs.
+
+GitHub only keeps 14 days of repo traffic and Cloudflare 6 months of page
+views, so each snapshot carries over the daily history from the one before:
+the `stats` branch's history is the record. Site breakdowns (top pages,
+countries and so on) cover the last 90 days; repo referrers and popular pages
+the last 14. Only public, non-fork repos are shown. Bots and `localhost` visits
+are left out.
+
+`just serve` uses made-up numbers from `content/stats.sample.json` (marked
+*Sample data* on the page) unless you run `just stats` first, which downloads
+the live snapshot to `content/stats.json` (ignored by git). Release builds
+never use the sample: without a snapshot the page says there are no numbers
+yet.
+
+The workflow needs three repository secrets (repo Settings → Secrets and
+variables → Actions):
+
+| Secret | What it is |
+|--------|------------|
+| `CF_API_TOKEN` | Cloudflare API token, *Custom token* with **Account → Account Analytics → Read** (My Profile → API Tokens → Create Token) |
+| `CF_ACCOUNT_ID` | The Cloudflare account ID (in the dashboard URL, or Account home → ⋯ → Copy account ID) |
+| `GH_STATS_TOKEN` | GitHub fine-grained token (Settings → Developer settings → Fine-grained tokens): resource owner `kiran-darji`, *All repositories*, repository permission **Administration: Read-only** (traffic needs it; Metadata is added automatically) |
+
+Both tokens are read-only. The GitHub token expires: when it does, the
+workflow fails (GitHub emails you); make a new one and replace the secret.
+To check a run: `gh run list --workflow stats.yml`, or run it now with
+`gh workflow run stats.yml`.

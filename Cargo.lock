@@ -94,6 +94,7 @@ dependencies = [
  "leptos_router",
  "pulldown-cmark",
  "serde",
+ "serde_json",
  "toml",
 ]
 

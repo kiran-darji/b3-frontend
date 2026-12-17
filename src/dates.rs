@@ -81,6 +81,12 @@ impl Date {
         month.day(u32::try_from(day).unwrap_or(1))
     }
 
+    /// Monday = 0 to Sunday = 6.
+    #[must_use]
+    pub const fn weekday(self) -> u32 {
+        (self.month_of().first_weekday() + self.day - 1) % 7
+    }
+
     /// The same day `months` months later (earlier, if negative), moved
     /// back to the month's last day if it's shorter (31 Jan + 1 → 28 Feb).
     #[must_use]
@@ -301,6 +307,14 @@ mod tests {
         assert_eq!(month(2026, 12).first_weekday(), 1);
         assert_eq!(month(2026, 2).first_weekday(), 6);
         assert_eq!(month(2024, 1).first_weekday(), 0);
+    }
+
+    #[test]
+    fn weekday_monday_based() {
+        // 17 Dec 2026 is a Thursday; 1 Feb 2026 a Sunday.
+        assert_eq!(date("2026-12-17").weekday(), 3);
+        assert_eq!(date("2026-02-01").weekday(), 6);
+        assert_eq!(date("2024-01-01").weekday(), 0);
     }
 
     #[test]

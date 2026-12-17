@@ -6,6 +6,8 @@
 //! - `pages`: one module per route
 //! - `posts`: blog posts, generated from `content/posts/` by `build/`
 //! - `jobs`: job history, generated from `content/jobs/` by `build/`
+//! - `stats`: numbers for the Analytics page, generated from the daily
+//!   snapshot by `build/`
 //! - `skills`: the skills on the Career page
 //! - `timeline_graph`: lays out the Career timeline's branches (tested)
 //! - `filter`: filtering posts by date and tags
@@ -20,6 +22,7 @@ pub mod pages;
 pub mod posts;
 pub mod site;
 pub mod skills;
+pub mod stats;
 pub mod timeline_graph;
 
 pub use app::App;

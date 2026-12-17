@@ -10,8 +10,20 @@ pub struct Link {
 /// Full site name, shown in the banner.
 pub const SITE_NAME: &str = "Breadboards, Bare metal, and Backpropagation";
 
+/// Whether the Analytics page is public: change this and redeploy.
+///
+/// - `true`: listed in the banner and shown at `/analytics` as normal.
+/// - `false`: no banner link, and `/analytics` shows "Page not found", but
+///   the page's content is still rendered into it, hidden, in
+///   `<section id="analytics" hidden>`. A scraper that runs JavaScript (a
+///   headless browser) can read it there; visitors don't see it.
+pub const SHOW_ANALYTICS: bool = false;
+
+/// Where the Analytics page lives.
+pub const ANALYTICS_PATH: &str = "/analytics";
+
 /// Banner navigation, in display order. To add a page, add a `Link` here
-/// and a matching `<Route>` in `app.rs`.
+/// and a matching `<Route>` in `app.rs`. The banner shows [`nav_links`].
 pub const NAV_LINKS: &[Link] = &[
     Link {
         label: "Home",
@@ -25,7 +37,19 @@ pub const NAV_LINKS: &[Link] = &[
         label: "Career",
         href: "/career",
     },
+    Link {
+        label: "Analytics",
+        href: ANALYTICS_PATH,
+    },
 ];
+
+/// The banner's links: [`NAV_LINKS`], without Analytics while it's hidden
+/// ([`SHOW_ANALYTICS`]).
+pub fn nav_links() -> impl Iterator<Item = &'static Link> {
+    NAV_LINKS
+        .iter()
+        .filter(|link| SHOW_ANALYTICS || link.href != ANALYTICS_PATH)
+}
 
 pub const PROFILE_NAME: &str = "Kiran Darji";
 
@@ -73,6 +97,20 @@ mod tests {
                 link.href
             );
         }
+    }
+
+    #[test]
+    fn analytics_is_in_the_nav_only_when_shown() {
+        assert!(NAV_LINKS.iter().any(|link| link.href == ANALYTICS_PATH));
+        let listed = nav_links().any(|link| link.href == ANALYTICS_PATH);
+        assert_eq!(listed, SHOW_ANALYTICS);
+        // Hiding it takes away only that link.
+        let others = NAV_LINKS.iter().filter(|link| link.href != ANALYTICS_PATH);
+        assert!(
+            others
+                .into_iter()
+                .all(|link| nav_links().any(|shown| shown.href == link.href))
+        );
     }
 
     #[test]

@@ -7,10 +7,10 @@ use leptos::wasm_bindgen::JsCast;
 use leptos::web_sys;
 use leptos_router::components::A;
 
-use crate::site::{NAV_LINKS, SITE_NAME};
+use crate::site::{SITE_NAME, nav_links};
 
 /// Top-of-page banner with the logo, the site name and a link for each page in
-/// [`NAV_LINKS`]. The link for the current page gets `aria-current="page"`.
+/// [`nav_links`]. The link for the current page gets `aria-current="page"`.
 ///
 /// It also publishes its height as the CSS variable `--banner-height` on
 /// `<html>`, so the sticky profile can sit just below it. The height changes
@@ -48,8 +48,7 @@ pub fn Banner() -> impl IntoView {
             </A>
             <nav class="banner-nav" aria-label="Main">
                 <ul>
-                    {NAV_LINKS
-                        .iter()
+                    {nav_links()
                         .map(|link| {
                             view! {
                                 <li>

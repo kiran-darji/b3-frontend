@@ -1,0 +1,56 @@
+# Refresh the Analytics page's numbers once a day.
+# Fetches Cloudflare Web Analytics and GitHub stats with scripts/fetch_stats.py,
+# commits the snapshot (stats.json) to the `stats` branch, which keeps the
+# daily history the APIs forget, then redeploys `release` so the site shows it.
+# Secrets: CF_API_TOKEN, CF_ACCOUNT_ID, GH_STATS_TOKEN (see the README).
+name: Update analytics
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC (off the hour, when Actions is busiest)
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to the `stats` branch
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out the stats branch
+        run: |
+          if git fetch --depth=1 origin stats; then
+            git worktree add -B stats ../stats FETCH_HEAD
+          else
+            echo "No stats branch yet: starting one"
+            git worktree add --orphan -b stats ../stats
+          fi
+
+      - name: Fetch analytics
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+        run: python3 scripts/fetch_stats.py --previous ../stats/stats.json --out ../stats/stats.json
+
+      - name: Commit the snapshot
+        working-directory: ../stats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git commit -m "Update analytics $(date -u +%F)"
+          git push origin stats
+
+      # A workflow_dispatch started with GITHUB_TOKEN does run (unlike a push).
+      - name: Redeploy the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref release
