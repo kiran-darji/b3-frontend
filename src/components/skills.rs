@@ -1,4 +1,4 @@
-//! The Experience page's "Skills" button and the panel it opens.
+//! The Career page's "Skills" button and the panel it opens.
 
 use leptos::prelude::*;
 

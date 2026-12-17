@@ -1,4 +1,4 @@
-//! Lays out the Experience timeline as a git-style graph: main-line jobs
+//! Lays out the Career timeline as a git-style graph: main-line jobs
 //! share lane 0, and each job that ran alongside one gets a lane of its own
 //! to the right, for as long as it overlaps the rows around it.
 //!

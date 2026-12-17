@@ -22,8 +22,8 @@ pub const NAV_LINKS: &[Link] = &[
         href: "/posts",
     },
     Link {
-        label: "Experience",
-        href: "/experience",
+        label: "Career",
+        href: "/career",
     },
 ];
 

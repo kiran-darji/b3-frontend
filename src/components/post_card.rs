@@ -64,7 +64,7 @@ pub fn PostCard(
                         aria-controls=body_id.clone()
                         on:click=toggle
                     >
-                        <span class="post-toggle-icon" aria-hidden="true"></span>
+                        <span class="toggle-icon" aria-hidden="true"></span>
                         {post.title}
                     </button>
                 </h2>

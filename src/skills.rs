@@ -1,4 +1,4 @@
-//! The skills listed on the Experience page, by group. Edit them here.
+//! The skills listed on the Career page, by group. Edit them here.
 
 /// A named group of skills, e.g. "Languages".
 pub struct SkillGroup {

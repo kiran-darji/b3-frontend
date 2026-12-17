@@ -1,4 +1,4 @@
-//! Jobs for the Experience page: `content/jobs/<slug>.md`. See the README
+//! Jobs for the Career page: `content/jobs/<slug>.md`. See the README
 //! for the header fields.
 
 use std::fmt::Write as _;
