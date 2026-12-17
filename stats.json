@@ -1459,7 +1459,7 @@
    ],
    [
     "2026-12-17",
-    19
+    22
    ]
   ],
   "languages": [
@@ -2050,43 +2050,106 @@
   }
  },
  "site": {
+  "breakdowns": {
+   "browsers": {
+    "2026-12-17": {
+     "Chrome": 17,
+     "Unknown": 4
+    }
+   },
+   "countries": {
+    "2026-12-17": {
+     "GB": 17,
+     "US": 4
+    }
+   },
+   "devices": {
+    "2026-12-17": {
+     "desktop": 21
+    }
+   },
+   "pages": {
+    "2026-12-17": {
+     "/": 2,
+     "/analytics": 1,
+     "/career": 4,
+     "/experience": 5,
+     "/posts": 9
+    }
+   },
+   "referrers": {},
+   "systems": {
+    "2026-12-17": {
+     "Linux": 17,
+     "Unknown": 4
+    }
+   }
+  },
   "browsers": [
    [
     "Chrome",
-    10
+    17
+   ],
+   [
+    "Unknown",
+    4
    ]
   ],
   "countries": [
    [
     "GB",
-    10
+    17
+   ],
+   [
+    "US",
+    4
    ]
   ],
   "daily": {
    "2026-12-17": [
-    10,
-    0
+    21,
+    10
    ]
   },
   "devices": [
    [
     "desktop",
-    10
+    21
    ]
   ],
   "pages": [
    [
+    "/posts",
+    9
+   ],
+   [
+    "/experience",
+    5
+   ],
+   [
     "/career",
-    10
+    4
+   ],
+   [
+    "/",
+    2
+   ],
+   [
+    "/analytics",
+    1
    ]
   ],
   "referrers": [],
   "systems": [
    [
     "Linux",
-    10
+    17
+   ],
+   [
+    "Unknown",
+    4
    ]
   ]
  },
- "updated": "2026-12-17T18:05:45Z"
+ "updated": "2026-12-17T18:20:49Z"
 }
