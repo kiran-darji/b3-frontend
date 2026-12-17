@@ -187,6 +187,16 @@ instead. If it ever needs setting up again:
 Check the records with `dig +short kiran-darji-b3.com`, which should list the
 four `185.199.x.153` addresses.
 
+### Analytics
+
+Page views are counted with [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)
+(cookieless, no consent banner needed). Because the DNS records are *DNS only*,
+Cloudflare can't inject the beacon itself, so `index.html` loads it with the
+site's token; SPA mode counts client-side route changes. See the stats in the
+Cloudflare dashboard under Analytics & Logs → Web Analytics →
+`kiran-darji-b3.com`. Visits to `localhost` are recorded too but filtered by
+hostname in the dashboard.
+
 The site only works on the custom domain: at
 `https://kiran-darji.github.io/b3-frontend/` it will not load, because the build
 uses `/` as its base path, so its assets resolve to the wrong place.
