@@ -238,10 +238,22 @@ fetched once a day and built into the site:
 
 GitHub only keeps 14 days of repo traffic and Cloudflare 6 months of page
 views, so each snapshot carries over the daily history from the one before:
-the `stats` branch's history is the record. Site breakdowns (top pages,
-countries and so on) cover the last 90 days; repo referrers and popular pages
-the last 14. Only public, non-fork repos are shown. Bots and `localhost` visits
-are left out.
+the `stats` branch's history is the record. Repo referrers and popular pages
+cover the last 14 days. Only public, non-fork repos are shown. Bots and
+`localhost` visits are left out.
+
+Cloudflare is only asked for the **last 7 days** each run. Over longer ranges
+it samples the data (it counted 1 page view in 10 for 14, 30 and 90 days on
+2026-12-17), which is badly wrong for a site this small: a 90-day query showed
+10 page views, 0 visits and only `/career`, where the 7-day one showed 16 page
+views, 8 visits and every page. So each run keeps the site's breakdowns (top
+pages, countries, devices, browsers, operating systems, referrers) per day in
+the snapshot, under `site.breakdowns`. A day fetched again replaces the stored
+day, and days older than 90 are dropped. The top-10 lists on the page are
+summed from those days. They started building up on 2026-12-17, so they
+cover fewer than 90 days until mid-March 2027. The fetch prints a warning (and
+carries on) if Cloudflare ever samples a 7-day query, or a breakdown hits its
+1,000-row limit.
 
 `just serve` uses made-up numbers from `content/stats.sample.json` (marked
 *Sample data* on the page) unless you run `just stats` first, which downloads

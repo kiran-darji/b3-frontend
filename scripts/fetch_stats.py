@@ -7,6 +7,12 @@ history the APIs forget: GitHub only serves 14 days of repo traffic and
 Cloudflare 6 months of page views, so old days are carried over from the
 previous snapshot and recent days are overwritten with fresh counts.
 
+Cloudflare is only asked for the last FETCH_DAYS days: over longer ranges it
+samples the data (counting about 1 page view in 10), which is badly wrong for
+a site this small. So the site's top lists (pages, countries and so on) are
+built from a per-day history of each breakdown kept in the snapshot
+(`site.breakdowns`), summed over the last WINDOW_DAYS days.
+
     python3 scripts/fetch_stats.py --previous old.json --out stats.json
 
 Needs the environment variables CF_API_TOKEN, CF_ACCOUNT_ID and
@@ -30,8 +36,16 @@ SITE_HOST = "kiran-darji-b3.com"
 # Web Analytics site tag (not secret: it identifies the site, it grants nothing).
 CF_SITE_TAG = "1a3570083a204ef7b42b58e2d52fd4eb"
 GITHUB_USER = "kiran-darji"
-# Days of site analytics per run. Cloudflare allows up to 93 in one query.
-SITE_DAYS = 90
+# Days of site analytics fetched per run: today and the 6 before. Cloudflare
+# samples longer ranges (sampleInterval 10 for 14 days or more, checked
+# 2026-12-17), which loses most of a low-traffic site's page views.
+FETCH_DAYS = 7
+# Days the site's top lists cover: matches WINDOW_DAYS in src/stats.rs.
+WINDOW_DAYS = 90
+# Most rows per breakdown query; a breakdown that returns this many may be cut off.
+BREAKDOWN_LIMIT = 1000
+# The site's breakdowns, each kept per day in `site.breakdowns`.
+BREAKDOWNS = ("pages", "countries", "devices", "browsers", "systems", "referrers")
 # Rows kept in each "top N" list.
 TOP = 10
 
@@ -62,41 +76,56 @@ def request(url: str, token: str, body: dict | None = None) -> object:
 
 # --- Cloudflare Web Analytics -------------------------------------------------
 
+# Each breakdown is per day (`date` in the dimensions), so the snapshot can
+# keep a history of it. Page views (`count`), except referrers: visits.
 CF_QUERY = """
 query($account: string!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!, $referrers: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
   viewer { accounts(filter: { accountTag: $account }) {
     daily: rumPageloadEventsAdaptiveGroups(limit: 200, filter: $filter, orderBy: [date_ASC]) {
-      count sum { visits } dimensions { date }
+      count sum { visits } avg { sampleInterval } dimensions { date }
     }
-    pages: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $filter, orderBy: [count_DESC]) {
-      count dimensions { label: requestPath }
+    pages: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $filter, orderBy: [date_ASC]) {
+      count avg { sampleInterval } dimensions { date label: requestPath }
     }
-    countries: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $filter, orderBy: [count_DESC]) {
-      count dimensions { label: countryName }
+    countries: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $filter, orderBy: [date_ASC]) {
+      count avg { sampleInterval } dimensions { date label: countryName }
     }
-    devices: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $filter, orderBy: [count_DESC]) {
-      count dimensions { label: deviceType }
+    devices: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $filter, orderBy: [date_ASC]) {
+      count avg { sampleInterval } dimensions { date label: deviceType }
     }
-    browsers: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $filter, orderBy: [count_DESC]) {
-      count dimensions { label: userAgentBrowser }
+    browsers: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $filter, orderBy: [date_ASC]) {
+      count avg { sampleInterval } dimensions { date label: userAgentBrowser }
     }
-    systems: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $filter, orderBy: [count_DESC]) {
-      count dimensions { label: userAgentOs }
+    systems: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $filter, orderBy: [date_ASC]) {
+      count avg { sampleInterval } dimensions { date label: userAgentOs }
     }
-    referrers: rumPageloadEventsAdaptiveGroups(limit: %(top)d, filter: $referrers, orderBy: [sum_visits_DESC]) {
-      sum { visits } dimensions { label: refererHost }
+    referrers: rumPageloadEventsAdaptiveGroups(limit: %(limit)d, filter: $referrers, orderBy: [date_ASC]) {
+      sum { visits } avg { sampleInterval } dimensions { date label: refererHost }
     }
   } }
 }
-""" % {"top": TOP}
+""" % {"limit": BREAKDOWN_LIMIT}
+
+
+def warn(message: str) -> None:
+    print(f"warning: {message}", file=sys.stderr)
 
 
 def fetch_site(today: dt.date) -> dict:
-    """Page views and visits per day, and the top pages, countries, referrers,
-    devices, browsers and operating systems over the last SITE_DAYS days.
-    Only the live domain counts (not localhost), and not bots."""
+    """Page views and visits per day, and each breakdown per day, for the
+    last FETCH_DAYS days:
+
+        {"daily": {"2026-12-17": [views, visits]},
+         "breakdowns": {"pages": {"2026-12-17": {"/posts": 9}}, ...},
+         "fetched": ["2026-12-11", ..., "2026-12-17"]}
+
+    Breakdowns count page views, except referrers, which count visits.
+    `fetched` lists every day asked for, so `merge` replaces those days
+    even where they had nothing. Only the live domain counts (not
+    localhost), and not bots. Warns (without failing) if Cloudflare sampled
+    the data or a breakdown may be cut off."""
     token, account = env("CF_API_TOKEN"), env("CF_ACCOUNT_ID")
-    first = today - dt.timedelta(days=SITE_DAYS - 1)
+    first = today - dt.timedelta(days=FETCH_DAYS - 1)
     base = [
         {"siteTag": CF_SITE_TAG},
         {"requestHost": SITE_HOST},
@@ -121,26 +150,32 @@ def fetch_site(today: dt.date) -> dict:
         sys.exit(f"Cloudflare GraphQL errors: {resp['errors']}")
     data = resp["data"]["viewer"]["accounts"][0]
 
-    def top(rows: list, field: str = "count") -> list:
-        out = []
-        for row in rows:
-            count = row["sum"]["visits"] if field == "visits" else row["count"]
+    for name in ("daily",) + BREAKDOWNS:
+        intervals = {row["avg"]["sampleInterval"] for row in data[name]}
+        if any(interval > 1 for interval in intervals):
+            warn(f"Cloudflare sampled {name} (sampleInterval {max(intervals)}): counts are estimates")
+    for name in BREAKDOWNS:
+        if len(data[name]) >= BREAKDOWN_LIMIT:
+            warn(f"{name} returned {BREAKDOWN_LIMIT} rows, the most asked for: it may be cut off")
+
+    breakdowns = {}
+    for name in BREAKDOWNS:
+        days = {}
+        for row in data[name]:
+            count = row["sum"]["visits"] if name == "referrers" else row["count"]
             label = row["dimensions"]["label"]
             if label and count:
-                out.append([label, count])
-        return out
+                day = days.setdefault(row["dimensions"]["date"], {})
+                day[label] = day.get(label, 0) + count
+        breakdowns[name] = days
 
     return {
         "daily": {
             row["dimensions"]["date"]: [row["count"], row["sum"]["visits"]]
             for row in data["daily"]
         },
-        "pages": top(data["pages"]),
-        "countries": top(data["countries"]),
-        "devices": top(data["devices"]),
-        "browsers": top(data["browsers"]),
-        "systems": top(data["systems"]),
-        "referrers": top(data["referrers"], "visits"),
+        "breakdowns": breakdowns,
+        "fetched": [(first + dt.timedelta(days=i)).isoformat() for i in range(FETCH_DAYS)],
     }
 
 
@@ -313,18 +348,60 @@ def merge_days(old: dict, new: dict) -> dict:
     return dict(sorted(merged.items()))
 
 
-def merge(previous: dict, site: dict, gh: dict) -> dict:
+def merge_breakdown(old: dict, new: dict, fetched: list, window_start: str) -> dict:
+    """One breakdown's days ({date: {label: count}}): each fetched day is
+    replaced whole by `new` (empty if it had nothing), other days are kept
+    from `old`, and days before `window_start` or with nothing are dropped."""
+    merged = dict(old)
+    for day in fetched:
+        merged[day] = new.get(day, {})
+    return {
+        day: labels
+        for day, labels in sorted(merged.items())
+        if day >= window_start and labels
+    }
+
+
+def top_list(days: dict) -> list:
+    """A breakdown's days summed into [[label, count], ...]: the TOP biggest,
+    biggest first, ties by label."""
+    totals = Counter()
+    for labels in days.values():
+        totals.update(labels)
+    ranked = sorted(totals.items(), key=lambda item: (-item[1], item[0]))
+    return [[label, count] for label, count in ranked[:TOP]]
+
+
+def merge_site(previous: dict, site: dict, today: dt.date) -> dict:
+    """The snapshot's `site`: `daily` with all history kept, `breakdowns` per
+    day for the last WINDOW_DAYS days, and each top list rebuilt from them
+    (never carried over: older snapshots' lists were sampled)."""
+    old = previous.get("site", {})
+    old_breakdowns = old.get("breakdowns", {})
+    window_start = (today - dt.timedelta(days=WINDOW_DAYS - 1)).isoformat()
+    out = {"daily": merge_days(old.get("daily", {}), site["daily"]), "breakdowns": {}}
+    for name in BREAKDOWNS:
+        days = merge_breakdown(
+            old_breakdowns.get(name, {}),
+            site["breakdowns"].get(name, {}),
+            site["fetched"],
+            window_start,
+        )
+        out["breakdowns"][name] = days
+        out[name] = top_list(days)
+    return out
+
+
+def merge(previous: dict, site: dict, gh: dict, today: dt.date) -> dict:
     """The new snapshot, keeping daily history from `previous`. A repo that's
     gone (deleted, renamed or made private) drops out with its history."""
-    old_site = previous.get("site", {})
-    site["daily"] = merge_days(old_site.get("daily", {}), site["daily"])
     old_traffic = previous.get("github", {}).get("traffic", {})
     for name, kinds in gh["traffic"].items():
         for kind, days in kinds.items():
             kinds[kind] = merge_days(old_traffic.get(name, {}).get(kind, {}), days)
     return {
         "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "site": site,
+        "site": merge_site(previous, site, today),
         "github": gh,
     }
 
@@ -341,7 +418,7 @@ def main() -> None:
             previous = json.load(file)
 
     today = dt.datetime.now(dt.timezone.utc).date()
-    snapshot = merge(previous, fetch_site(today), fetch_github(today))
+    snapshot = merge(previous, fetch_site(today), fetch_github(today), today)
     with open(args.out, "w", encoding="utf-8") as file:
         json.dump(snapshot, file, indent=1, sort_keys=True, ensure_ascii=False)
         file.write("\n")

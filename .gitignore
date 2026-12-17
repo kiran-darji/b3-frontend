@@ -3,3 +3,4 @@
 /dist/
 /.vscode/
 /content/stats.json
+__pycache__/
