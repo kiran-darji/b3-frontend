@@ -1,19 +1,26 @@
 //! Analytics page: visits to this site (Cloudflare Web Analytics) and my
 //! GitHub activity and repo traffic, from the daily snapshot in `stats`.
+//! While it's hidden (`site::SHOW_ANALYTICS`), visitors see "Page not found"
+//! and the content is rendered hidden underneath, for scraping.
 
 use leptos::prelude::*;
 
 use crate::components::charts::{BarList, BarRow, ColumnChart, ContributionCalendar, StatTiles};
 use crate::dates::short_range;
+use crate::pages::not_found::NotFound;
+use crate::site::SHOW_ANALYTICS;
 use crate::stats::{
     Count, GitHub, STATS, Stats, WINDOW_DAYS, capitalise, flag, group_digits, percent,
 };
 
-/// `/analytics`: three cards: this site, GitHub activity, and repos.
+/// `/analytics`: three cards: this site, GitHub activity, and repos. The
+/// content is always in `<section id="analytics">`, so a scraper finds it
+/// in the same place whether or not it's shown.
 #[component]
 pub fn Analytics() -> impl IntoView {
     view! {
-        <section class="column analytics">
+        {(!SHOW_ANALYTICS).then(|| view! { <NotFound /> })}
+        <section class="column analytics" id="analytics" hidden=!SHOW_ANALYTICS>
             <div class="page-header">
                 <h1 class="page-title">"Analytics"</h1>
             </div>

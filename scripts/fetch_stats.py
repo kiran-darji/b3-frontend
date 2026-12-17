@@ -157,35 +157,108 @@ def strip_prefix(text: str, prefix: str) -> str:
     return text[len(prefix) :] if text.startswith(prefix) else text
 
 
-def fetch_contributions() -> list:
-    """The contribution calendar for the last year: [[date, count], ...]."""
-    query = """query($login: String!) { user(login: $login) {
-      contributionsCollection { contributionCalendar {
-        weeks { contributionDays { date contributionCount } }
-      } } } }"""
+# Contributions per repo over a time window. GitHub's own contribution
+# calendar can't be used: fetched with my token, it also counts private repos.
+CONTRIBUTIONS_QUERY = """
+query($login: String!, $from: DateTime!, $to: DateTime!) { user(login: $login) {
+  contributionsCollection(from: $from, to: $to) {
+    commits: commitContributionsByRepository(maxRepositories: 100) {
+      repository { ...repo } contributions(first: 100) { pageInfo { hasNextPage } nodes { occurredAt commitCount } }
+    }
+    issues: issueContributionsByRepository(maxRepositories: 100) {
+      repository { ...repo } contributions(first: 100) { pageInfo { hasNextPage } nodes { occurredAt } }
+    }
+    pulls: pullRequestContributionsByRepository(maxRepositories: 100) {
+      repository { ...repo } contributions(first: 100) { pageInfo { hasNextPage } nodes { occurredAt } }
+    }
+    reviews: pullRequestReviewContributionsByRepository(maxRepositories: 100) {
+      repository { ...repo } contributions(first: 100) { pageInfo { hasNextPage } nodes { occurredAt } }
+    }
+    created: repositoryContributions(first: 100) {
+      pageInfo { hasNextPage } nodes { occurredAt repository { ...repo } }
+    }
+  }
+} }
+fragment repo on Repository { isPrivate owner { login } }
+"""
+
+
+def is_my_public_repo(repo: dict) -> bool:
+    return not repo["isPrivate"] and repo["owner"]["login"].lower() == GITHUB_USER.lower()
+
+
+def count_contributions(first: dt.date, last: dt.date, counts: Counter) -> None:
+    """Add contributions to my public repos from `first` to `last` (whole
+    days, UTC) to `counts`, by day. A window with more than a page of any
+    kind is split in half and fetched again, so nothing is cut off."""
     resp = request(
         f"{GITHUB_API}/graphql",
         env("GH_STATS_TOKEN"),
-        {"query": query, "variables": {"login": GITHUB_USER}},
+        {
+            "query": CONTRIBUTIONS_QUERY,
+            "variables": {
+                "login": GITHUB_USER,
+                "from": f"{first.isoformat()}T00:00:00Z",
+                "to": f"{last.isoformat()}T23:59:59Z",
+            },
+        },
     )
     if resp.get("errors"):
         sys.exit(f"GitHub GraphQL errors: {resp['errors']}")
-    calendar = resp["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    data = resp["data"]["user"]["contributionsCollection"]
+
+    # (repo, [(day, count), ...]) for every kind, and whether any was cut off.
+    found, cut_off = [], False
+    for kind in ("commits", "issues", "pulls", "reviews"):
+        for group in data[kind]:
+            nodes = group["contributions"]["nodes"]
+            cut_off |= group["contributions"]["pageInfo"]["hasNextPage"]
+            found.append(
+                (group["repository"], [(n["occurredAt"][:10], n.get("commitCount", 1)) for n in nodes])
+            )
+    created = data["created"]
+    cut_off |= created["pageInfo"]["hasNextPage"]
+    for node in created["nodes"]:
+        found.append((node["repository"], [(node["occurredAt"][:10], 1)]))
+
+    if cut_off and first < last:
+        middle = first + (last - first) // 2
+        count_contributions(first, middle, counts)
+        count_contributions(middle + dt.timedelta(days=1), last, counts)
+        return
+    if cut_off:
+        sys.exit(f"more contributions of one kind on {first} than one page holds")
+    for repo, days in found:
+        if is_my_public_repo(repo):
+            for day, count in days:
+                counts[day] += count
+
+
+def fetch_contributions(today: dt.date) -> list:
+    """Contributions to my public repos per day for the last year (UTC),
+    zero-filled: [[date, count], ...], oldest first."""
+    first = today - dt.timedelta(days=364)
+    counts = Counter()
+    # A month at a time: smaller answers, and fewer windows need splitting.
+    start = first
+    while start <= today:
+        end = min(start + dt.timedelta(days=30), today)
+        count_contributions(start, end, counts)
+        start = end + dt.timedelta(days=1)
     return [
-        [day["date"], day["contributionCount"]]
-        for week in calendar["weeks"]
-        for day in week["contributionDays"]
+        [day.isoformat(), counts[day.isoformat()]]
+        for day in (first + dt.timedelta(days=i) for i in range(365))
     ]
 
 
-def fetch_github() -> dict:
-    """Public, non-fork repos with their stats; languages across them; their
+def fetch_github(today: dt.date) -> dict:
+    """My public, non-fork repos with their stats; languages across them; their
     traffic per day; and the top referrers and pages over the last 14 days."""
-    # /users/<name>/repos only lists public repos, so private ones never leak.
+    # /users/<name>/repos only lists public repos; checked again in case.
     repos = [
         repo
         for repo in github(f"users/{GITHUB_USER}/repos?per_page=100&type=owner&sort=pushed")
-        if not repo["fork"]
+        if not repo["fork"] and not repo["private"] and repo.get("visibility", "public") == "public"
     ]
     out_repos, traffic = [], {}
     languages, referrers, paths = Counter(), Counter(), Counter()
@@ -220,7 +293,7 @@ def fetch_github() -> dict:
             # "/kiran-darji/repo/blob/main/x" -> "repo/blob/main/x"
             paths[strip_prefix(row["path"], f"/{GITHUB_USER}/")] += row["count"]
     return {
-        "contributions": fetch_contributions(),
+        "contributions": fetch_contributions(today),
         "repos": out_repos,
         "languages": [[name, count] for name, count in languages.most_common(TOP)],
         "traffic": traffic,
@@ -268,7 +341,7 @@ def main() -> None:
             previous = json.load(file)
 
     today = dt.datetime.now(dt.timezone.utc).date()
-    snapshot = merge(previous, fetch_site(today), fetch_github())
+    snapshot = merge(previous, fetch_site(today), fetch_github(today))
     with open(args.out, "w", encoding="utf-8") as file:
         json.dump(snapshot, file, indent=1, sort_keys=True, ensure_ascii=False)
         file.write("\n")

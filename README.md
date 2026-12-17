@@ -213,6 +213,19 @@ uses `/` as its base path, so its assets resolve to the wrong place.
 public GitHub repos: the contribution calendar, languages, stars and forks, and
 repo traffic (views, clones, referrers, popular pages). All of it is free.
 
+**Showing or hiding it:** set `SHOW_ANALYTICS` in `src/site.rs` and redeploy.
+It's `false` for now: the banner has no Analytics link and `/analytics` shows
+"Page not found", but the content is still rendered into the page, hidden, in
+`<section id="analytics" hidden>`. The site is rendered by wasm, so a scraper
+has to run JavaScript (a headless browser such as Playwright) to see it; a
+plain HTTP fetch (`curl`) gets the empty `index.html`, as for every page.
+
+**Public repos only:** the repos, languages and traffic come from my public,
+non-fork repos. The contribution calendar counts only contributions (commits,
+issues, pull requests, reviews, new repos) to my own public repos. It's built
+from GitHub's per-repo breakdown, because GitHub's ready-made calendar, fetched
+with my token, also counts private repos.
+
 The numbers can't be fetched from the browser (the APIs need tokens), so they're
 fetched once a day and built into the site:
 

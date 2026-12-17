@@ -28,6 +28,7 @@ pub fn App() -> impl IntoView {
                             <Route path=path!("/") view=Home />
                             <Route path=path!("/posts") view=Posts />
                             <Route path=path!("/career") view=Career />
+                            // Hidden pages still render, for scraping: see `site::SHOW_ANALYTICS`
                             <Route path=path!("/analytics") view=Analytics />
                             // The Career page's old address, for links to it
                             <Route
