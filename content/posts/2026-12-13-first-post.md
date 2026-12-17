@@ -3,7 +3,6 @@ title = "First post!"
 date = 2026-12-13
 summary = "Welcome to the blog. This is a quick look at how this site is built with Rust and Leptos, and how it's hosted on GitHub Pages."
 tags = ["rust", "leptos", "webassembly", "github-pages"]
-draft = true
 +++
 
 Welcome to the first post! Before writing about breadboards, bare metal and

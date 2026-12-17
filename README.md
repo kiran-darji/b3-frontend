@@ -156,15 +156,19 @@ build locally, run `just release` and serve `dist/`.
 
 ### Custom domain
 
-The domain isn't registered yet: buy it before the setup below.
+The domain is registered with Cloudflare, which also hosts its DNS. It's
+verified on the GitHub account and set on the repo's Pages site, with HTTPS
+enforced. GitHub issues and renews the certificate itself.
 
 `CNAME` records the domain. With an Actions-based Pages deploy, GitHub ignores
 a `CNAME` file in the build output, so the domain is set in repo settings
-instead. One-time setup:
+instead. If it ever needs setting up again:
 
-1. **Verify the domain** (prevents takeover): GitHub → Settings → Pages →
-   *Add a domain*, then add the TXT record it shows at your DNS provider.
-2. **DNS records** at your registrar:
+1. **Verify the domain** (prevents takeover): in your *account* settings, not
+   the repo's (profile picture → Settings → Pages → *Add a domain*), then add
+   the TXT record it shows in Cloudflare and click *Verify*.
+2. **DNS records** in Cloudflare (DNS → Records), each set to *DNS only*
+   (grey cloud), not proxied, so GitHub can issue the HTTPS certificate:
 
    | Type | Name | Value |
    |------|------|-------|
@@ -172,11 +176,17 @@ instead. One-time setup:
    | AAAA | `@`   | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
    | CNAME | `www` | `kiran-darji.github.io` |
 
-3. **Point Pages at it**:
+   Each address is a separate record.
+3. **Pages settings**: repo Settings → Pages → *Source*: GitHub Actions.
+   The `github-pages` environment's deployment branches are limited to `release`.
+4. **Point Pages at the domain**:
    `gh api -X PUT repos/kiran-darji/b3-frontend/pages -f cname=kiran-darji-b3.com`
-4. Once the certificate is issued (can take up to an hour), enforce HTTPS:
+5. Once the certificate is issued (usually minutes, up to an hour), enforce HTTPS:
    `gh api -X PUT repos/kiran-darji/b3-frontend/pages -F https_enforced=true`
 
-Until the domain is set up, the site is only reachable at
-`https://kiran-darji.github.io/b3-frontend/`, where it will not load: the build
+Check the records with `dig +short kiran-darji-b3.com`, which should list the
+four `185.199.x.153` addresses.
+
+The site only works on the custom domain: at
+`https://kiran-darji.github.io/b3-frontend/` it will not load, because the build
 uses `/` as its base path, so its assets resolve to the wrong place.
