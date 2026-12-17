@@ -1,5 +1,6 @@
 # Deploy the static site to GitHub Pages.
 # Only pushes to `release` deploy; `main` is the dev branch and never deploys.
+# stats.yml also starts this workflow daily, to show fresh analytics.
 # The github-pages environment is also restricted to `release` in repo settings.
 name: Deploy to GitHub Pages
 
@@ -32,6 +33,16 @@ jobs:
       - uses: jetli/trunk-action@v0.5.1
         with:
           version: v0.22.2
+
+      # The Analytics page's numbers: the latest snapshot from the `stats`
+      # branch (written daily by stats.yml). Without one, the page says so.
+      - name: Fetch analytics snapshot
+        run: |
+          if git fetch --depth=1 origin stats; then
+            git show FETCH_HEAD:stats.json > content/stats.json
+          else
+            echo "No stats branch yet: the Analytics page will be empty"
+          fi
 
       - name: Build site
         run: |

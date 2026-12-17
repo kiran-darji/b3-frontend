@@ -2,6 +2,7 @@
 
 pub mod banner;
 pub mod calendar;
+pub mod charts;
 pub mod expanding_body;
 pub mod filters;
 pub mod post_card;

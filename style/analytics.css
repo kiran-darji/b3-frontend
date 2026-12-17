@@ -1,0 +1,303 @@
+/* The Analytics page (pages/analytics.rs) and its charts
+   (components/charts.rs): stat tiles, column charts, bar lists, the
+   contribution calendar and the repo table. */
+
+:root {
+  /* Chart marks: the accent, darkened a little so bars reach 3:1 contrast
+     on the background (the plain accent is just under) */
+  --color-chart: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
+  /* Hairline gridlines and empty tracks */
+  --color-grid: color-mix(in srgb, var(--color-text) 15%, transparent);
+}
+
+.analytics .card h2 {
+  margin-top: 0;
+}
+
+.analytics h3 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1rem;
+}
+
+.analytics-updated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -1rem 0 0;
+  color: var(--color-muted);
+}
+
+.analytics-note {
+  color: var(--color-muted);
+}
+
+/* Stat tiles: label above a big number */
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.stat-tile {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background-color: var(--color-tint);
+}
+
+.stat-tile dt {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.stat-tile dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Column chart: a column per day growing from a baseline, with the top of
+   the scale labelled at the top gridline */
+.chart {
+  margin: 0;
+}
+
+.chart-plot {
+  position: relative;
+  height: 10rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-grid);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chart-scale {
+  position: absolute;
+  top: 0.15rem;
+  left: 0;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-columns {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+/* The whole column is the hover target, so short bars are easy to point at */
+.chart-column {
+  display: flex;
+  align-items: flex-end;
+  flex: 1 1 0;
+  max-width: 24px;
+  height: 100%;
+}
+
+.chart-column:hover {
+  background-color: var(--color-tint);
+}
+
+.chart-bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background-color: var(--color-chart);
+}
+
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.chart-table {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.chart-table summary {
+  cursor: pointer;
+  color: var(--color-muted);
+}
+
+.chart-table table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.chart-table th,
+.chart-table td {
+  padding: 0.15rem 1rem 0.15rem 0;
+  text-align: left;
+}
+
+.chart-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-empty {
+  color: var(--color-muted);
+}
+
+/* Bar lists: a label and value on one line, a thin bar underneath */
+.bar-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0 2rem;
+}
+
+.bar-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--color-grid);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 4px;
+  background-color: var(--color-chart);
+}
+
+/* Contribution calendar: a column per week, Monday at the top; scrolls
+   sideways on narrow screens rather than shrinking the cells to nothing */
+.contributions {
+  margin: 0;
+}
+
+.contributions-scroll {
+  overflow-x: auto;
+}
+
+.contributions-grid {
+  display: grid;
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(8px, 1fr);
+  gap: 2px;
+  min-width: 32rem;
+}
+
+.contribution {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background-color: var(--color-grid);
+}
+
+.contribution[data-level="1"] {
+  background-color: color-mix(in srgb, var(--color-chart) 30%, var(--color-background));
+}
+
+.contribution[data-level="2"] {
+  background-color: color-mix(in srgb, var(--color-chart) 55%, var(--color-background));
+}
+
+.contribution[data-level="3"] {
+  background-color: color-mix(in srgb, var(--color-chart) 80%, var(--color-background));
+}
+
+.contribution[data-level="4"] {
+  background-color: var(--color-chart);
+}
+
+.contributions-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.contributions-key .contribution {
+  width: 10px;
+}
+
+.contributions-key .contribution:first-of-type {
+  margin-left: 0.4rem;
+}
+
+.contributions-key .contribution:last-of-type {
+  margin-right: 0.4rem;
+}
+
+/* Repo table: name, language and description, then the numbers */
+.repo-table-scroll {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.repo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.repo-table th,
+.repo-table td {
+  padding: 0.5rem 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-grid);
+  text-align: right;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.repo-table th[scope="row"],
+.repo-table thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.repo-table thead th {
+  font-weight: 700;
+}
+
+.repo-table th[scope="row"] a {
+  font-weight: 700;
+}
+
+.repo-table .tag {
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.repo-meta {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-muted);
+}

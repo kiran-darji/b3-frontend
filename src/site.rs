@@ -25,6 +25,10 @@ pub const NAV_LINKS: &[Link] = &[
         label: "Career",
         href: "/career",
     },
+    Link {
+        label: "Analytics",
+        href: "/analytics",
+    },
 ];
 
 pub const PROFILE_NAME: &str = "Kiran Darji";

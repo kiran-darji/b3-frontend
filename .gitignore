@@ -2,3 +2,4 @@
 .copier-answers.yml
 /dist/
 /.vscode/
+/content/stats.json

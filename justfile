@@ -10,6 +10,12 @@ serve:
 release:
     trunk build --release
 
+# Download the live Analytics snapshot to content/stats.json (ignored by
+# git), so `just serve` shows real numbers instead of the sample
+stats:
+    git fetch origin stats
+    git show FETCH_HEAD:stats.json > content/stats.json
+
 # Compile (debug, native + wasm)
 build:
     cargo build --all-targets
