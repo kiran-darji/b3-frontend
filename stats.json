@@ -2,10 +2,6 @@
  "github": {
   "contributions": [
    [
-    "2025-12-18",
-    0
-   ],
-   [
     "2025-12-19",
     0
    ],
@@ -1460,24 +1456,28 @@
    [
     "2026-12-17",
     22
+   ],
+   [
+    "2026-12-18",
+    0
    ]
   ],
   "languages": [
    [
-    "Python",
-    114745
+    "Rust",
+    134158
    ],
    [
-    "Rust",
-    97721
+    "Python",
+    132696
    ],
    [
     "CSS",
-    22929
+    28642
    ],
    [
     "Just",
-    7687
+    7916
    ],
    [
     "Jinja",
@@ -1485,7 +1485,7 @@
    ],
    [
     "HTML",
-    1783
+    1844
    ]
   ],
   "paths": [
@@ -1494,15 +1494,19 @@
     4
    ],
    [
+    "b3-frontend",
+    3
+   ],
+   [
     "cookiecutter/pulls",
     3
    ],
    [
-    "b3-frontend",
-    2
+    "b3-frontend/branches",
+    1
    ],
    [
-    "b3-frontend/branches",
+    "b3-frontend/pull/20/changes",
     1
    ],
    [
@@ -1510,11 +1514,11 @@
     1
    ],
    [
-    "cookiecutter/tree/main/templates",
+    "homelab-cluster/tree/main/grafana/provisioning/dashboards",
     1
    ],
    [
-    "bridge-builder",
+    "cookiecutter/tree/main/templates",
     1
    ],
    [
@@ -1525,11 +1529,7 @@
   "referrers": [
    [
     "github.com",
-    5
-   ],
-   [
-    "Google",
-    1
+    6
    ]
   ],
   "repos": [
@@ -1632,6 +1632,10 @@
      "2026-12-16": [
       0,
       0
+     ],
+     "2026-12-17": [
+      141,
+      59
      ]
     },
     "views": {
@@ -1690,6 +1694,10 @@
      "2026-12-16": [
       0,
       0
+     ],
+     "2026-12-17": [
+      5,
+      1
      ]
     }
    },
@@ -1750,6 +1758,10 @@
      "2026-12-16": [
       1,
       1
+     ],
+     "2026-12-17": [
+      0,
+      0
      ]
     },
     "views": {
@@ -1806,6 +1818,10 @@
       0
      ],
      "2026-12-16": [
+      0,
+      0
+     ],
+     "2026-12-17": [
       0,
       0
      ]
@@ -1868,6 +1884,10 @@
      "2026-12-16": [
       1,
       1
+     ],
+     "2026-12-17": [
+      0,
+      0
      ]
     },
     "views": {
@@ -1924,6 +1944,10 @@
       0
      ],
      "2026-12-16": [
+      0,
+      0
+     ],
+     "2026-12-17": [
       0,
       0
      ]
@@ -1986,6 +2010,10 @@
      "2026-12-16": [
       0,
       0
+     ],
+     "2026-12-17": [
+      14,
+      7
      ]
     },
     "views": {
@@ -2044,6 +2072,10 @@
      "2026-12-16": [
       0,
       0
+     ],
+     "2026-12-17": [
+      1,
+      1
      ]
     }
    }
@@ -2053,86 +2085,172 @@
   "breakdowns": {
    "browsers": {
     "2026-12-17": {
-     "Chrome": 17,
+     "Chrome": 20,
+     "ChromeMobile": 4,
+     "MobileSafari": 8,
+     "SamsungInternet": 2,
      "Unknown": 4
+    },
+    "2026-12-18": {
+     "Chrome": 10,
+     "ChromeMobile": 2,
+     "Edge": 2,
+     "Firefox": 2,
+     "MobileSafari": 4
     }
    },
    "countries": {
     "2026-12-17": {
-     "GB": 17,
-     "US": 4
+     "CA": 1,
+     "GB": 32,
+     "US": 5
+    },
+    "2026-12-18": {
+     "CA": 1,
+     "FR": 1,
+     "GB": 5,
+     "HK": 1,
+     "KR": 2,
+     "SG": 1,
+     "US": 9
     }
    },
    "devices": {
     "2026-12-17": {
-     "desktop": 21
+     "desktop": 24,
+     "mobile": 14
+    },
+    "2026-12-18": {
+     "desktop": 14,
+     "mobile": 6
     }
    },
    "pages": {
     "2026-12-17": {
-     "/": 2,
+     "/": 12,
      "/analytics": 1,
-     "/career": 4,
+     "/career": 6,
      "/experience": 5,
-     "/posts": 9
+     "/posts": 14
+    },
+    "2026-12-18": {
+     "/": 18,
+     "/posts": 2
     }
    },
    "referrers": {},
    "systems": {
     "2026-12-17": {
-     "Linux": 17,
-     "Unknown": 4
+     "Android": 6,
+     "Linux": 20,
+     "Unknown": 4,
+     "iOS": 8
+    },
+    "2026-12-18": {
+     "Android": 2,
+     "Linux": 4,
+     "MacOSX": 3,
+     "Windows": 7,
+     "iOS": 4
     }
    }
   },
   "browsers": [
    [
     "Chrome",
-    17
+    30
+   ],
+   [
+    "MobileSafari",
+    12
+   ],
+   [
+    "ChromeMobile",
+    6
    ],
    [
     "Unknown",
     4
+   ],
+   [
+    "Edge",
+    2
+   ],
+   [
+    "Firefox",
+    2
+   ],
+   [
+    "SamsungInternet",
+    2
    ]
   ],
   "countries": [
    [
     "GB",
-    17
+    37
    ],
    [
     "US",
-    4
+    14
+   ],
+   [
+    "CA",
+    2
+   ],
+   [
+    "KR",
+    2
+   ],
+   [
+    "FR",
+    1
+   ],
+   [
+    "HK",
+    1
+   ],
+   [
+    "SG",
+    1
    ]
   ],
   "daily": {
    "2026-12-17": [
-    21,
-    10
+    38,
+    19
+   ],
+   "2026-12-18": [
+    20,
+    19
    ]
   },
   "devices": [
    [
     "desktop",
-    21
+    38
+   ],
+   [
+    "mobile",
+    20
    ]
   ],
   "pages": [
    [
+    "/",
+    30
+   ],
+   [
     "/posts",
-    9
+    16
+   ],
+   [
+    "/career",
+    6
    ],
    [
     "/experience",
     5
-   ],
-   [
-    "/career",
-    4
-   ],
-   [
-    "/",
-    2
    ],
    [
     "/analytics",
@@ -2143,13 +2261,29 @@
   "systems": [
    [
     "Linux",
-    17
+    24
+   ],
+   [
+    "iOS",
+    12
+   ],
+   [
+    "Android",
+    8
+   ],
+   [
+    "Windows",
+    7
    ],
    [
     "Unknown",
     4
+   ],
+   [
+    "MacOSX",
+    3
    ]
   ]
  },
- "updated": "2026-12-17T18:20:49Z"
+ "updated": "2026-12-18T11:27:20Z"
 }
