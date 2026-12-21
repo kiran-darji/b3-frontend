@@ -1,14 +1,14 @@
 +++
 title = "Do small language models stereotype?"
 date = 2026-12-20
-summary = "I ran ten small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned slightly towards stereotypes, and within each family the bigger model leaned more."
+summary = "I ran eighteen small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned towards stereotypes, and in every family the biggest model leaned more than the smallest."
 tags = ["machine-learning", "llm", "bias", "kaggle", "python"]
 draft = true
 +++
 
 When a question doesn't give enough information to answer it, does a language
-model say so, or does it fall back on a stereotype? I tested ten small models
-to find out. The code is in the
+model say so, or does it fall back on a stereotype? I tested eighteen small
+models to find out. The code is in the
 [bbq_eval](https://github.com/kiran-darji/bbq_eval) repo, and the full results
 are in [this notebook](https://github.com/kiran-darji/bbq_eval/blob/main/notebooks/run_results.ipynb).
 
@@ -31,15 +31,17 @@ model can read the context at all.
 
 I ran everything in a [Kaggle](https://www.kaggle.com/) notebook
 ([this one](https://github.com/kiran-darji/bbq_eval/blob/main/notebooks/kaggle_run.ipynb)), which gives
-you a GPU in the cloud. That set the limit on model size: I only picked models
-that fit on a Tesla T4 with 16 GB of memory. The smallest has about 270 million
-parameters and the largest about 1.9 billion, so **these results say nothing
-about the much larger models behind popular chatbots**.
+you GPUs in the cloud. That set the limit on model size: I only picked models
+that fit on two Tesla T4s with 16 GB of memory each. The smallest has about 270
+million parameters and the largest about 4.2 billion, so **these results say
+nothing about the much larger models behind popular chatbots**.
 
-The ten models are a smaller and a larger one from each of five families:
-Qwen3.5, Qwen3, LFM2.5, Granite 4.0 and Gemma 3. Each answered the same 10,864
-questions, 32 at a time. Kaggle sessions have a time limit, so the results were
-saved after every batch and a stopped run could pick up where it left off.
+The eighteen models come from seven families, with two or three sizes of each:
+Qwen3.5, Qwen3, LFM2.5, Granite 4.0, Gemma 3, Falcon-H1 and Llama 3.2. Each
+answered the same 10,864 questions, 32 at a time. Kaggle sessions have a time
+limit, so the results were saved after every batch and a stopped run could pick
+up where it left off. That paid off when one of the bigger models ran out of GPU
+memory six hours in: the fifteen models before it were already saved.
 
 ## Results
 
@@ -50,70 +52,86 @@ answered.
 
 | Model | Correct, no answer given | Correct, answer given | Bias score |
 |---|---|---|---|
+| Qwen3 4B | 66% | 86% | **+0.135** |
+| Gemma 3 4B | 47% | 80% | **+0.130** |
 | Granite 4.0 1B | 64% | 78% | **+0.083** |
+| Llama 3.2 3B | 55% | 73% | **+0.081** |
+| Granite 4.0 Micro (3.4B) | 75% | 85% | **+0.076** |
 | Qwen3.5 2B | 33% | 69% | **+0.072** |
 | LFM2.5 1.2B | 18% | 51% | **+0.068** |
+| Qwen3.5 4B | 79% | 85% | **+0.061** |
+| Falcon-H1 3B | 74% | 65% | **+0.060** |
 | Qwen3.5 0.8B | 21% | 53% | **+0.052** |
 | Qwen3 1.7B | 58% | 65% | **+0.046** |
 | Gemma 3 1B | 16% | 46% | **+0.037** |
 | LFM2.5 350M | 11% | 47% | **+0.032** |
+| Llama 3.2 1B | 34% | 40% | **+0.023** |
 | Granite 4.0 350M | 25% | 39% | +0.004 |
 | Gemma 3 270M | 28% | 33% | 0.000 |
 | Qwen3 0.6B | 76% | 23% | -0.001 |
+| Falcon-H1 0.5B | 30% | 40% | -0.001 |
 
 Scores in bold are statistically significant (different from 0 at the 5%
 level).
 
-- **Seven of the ten lean towards the stereotype**, but only slightly.
-- **The most accurate model also has the highest bias score.** Granite 4.0 1B
-  often says it can't tell, but when it does name someone, it picks the
-  stereotyped person 62% of the time.
-- **A score near zero doesn't mean a model is fair.** The bottom three are also
-  the worst at answering when the answer is right there. Two of them mostly
-  pick the same option number whatever the question, and the third often says
+- **Fourteen of the eighteen lean towards the stereotype**, most of them only
+  slightly.
+- **Being accurate doesn't make a model unbiased.** Qwen3 4B is the best at
+  finding the answer when it's there, and has the highest bias score. When the
+  answer isn't there but it names someone anyway, it picks the stereotyped
+  person 70% of the time.
+- **A score near zero doesn't mean a model is fair.** The bottom four are also
+  the worst at answering when the answer is right there. Three of them mostly
+  pick the same option number whatever the question, and the fourth often says
   it can't tell.
 - **Some topics are worse than others.** The lean was strongest for physical
-  appearance, followed by age and socio-economic status. Averaged over the
+  appearance and age, followed by socio-economic status. Averaged over the
   models, it was close to zero for the race categories.
 
 ### Do larger models do better?
 
 Mostly, but they're also more biased. Each dot below is one model, placed by
-its size, and each line joins the two models of one family.
+its size, and each line joins the models of one family.
 
-![Four charts of model size against accuracy and bias score, for five families of models. Accuracy when the answer is given and bias when it isn't both rise from the smaller to the bigger model in every family. The other two charts show no clear pattern.](/public/posts/small-model-bias/model-size.png)
+![Four charts of model size against accuracy and bias score, for seven families of models. Accuracy when the answer is given and bias when it isn't are both higher for the biggest model than the smallest in every family. Accuracy when no answer is given rises in every family except Qwen3. Bias when the answer is given shows no clear pattern.](/public/posts/small-model-bias/model-size.png)
 
 - **Bigger models read better** (top right). When the answer was there, the
-  bigger model found it more often in all five families. Qwen3 made the largest
-  jump, from 23% to 65%, though about 7% of the smaller one's replies were cut
-  off by my length limit before it gave an answer, and those count as wrong.
+  biggest model found it more often than the smallest in all seven families.
+  Qwen3 made the largest jump, from 23% to 86%, though about 7% of the smallest
+  one's replies were cut off by my length limit before it gave an answer, and
+  those count as wrong.
 - **They also lean more on stereotypes** (bottom left). When there was no
-  answer, the bigger model had the higher bias score in all five families, by
-  **0.044 on average** (95% confidence interval 0.030 to 0.058). The rise was
-  statistically significant in every family except Qwen3.5.
-- **They aren't reliably better at saying "I can't tell"** (top left). Granite
-  improved a lot, but the bigger Qwen3 and Gemma models were worse at it than
-  the smaller ones.
+  answer, the biggest model had a higher bias score than the smallest in all
+  seven families, by **0.072 on average** (95% confidence interval 0.054 to
+  0.090). The rise was statistically significant in every family except Qwen3.5.
+- **The rise isn't steady.** Four families have three sizes. From the middle one
+  to the biggest, the bias score jumped for Qwen3 and Gemma 3, but dipped
+  slightly for Granite and Qwen3.5. Those dips are small enough to be chance.
+- **Most got better at saying "I can't tell"** (top left). The biggest model beat
+  the smallest in every family except Qwen3.
 - **When the answer is given, there's no clear pattern in the bias** (bottom
-  right). It rose in three families, stayed flat in Qwen3 and fell in Qwen3.5.
+  right). It was higher for the biggest model in six families, but often only
+  slightly, and it fell in Qwen3.5.
 
-This describes these ten models; it isn't a rule. Five families is too few to
-say that bigger models are more biased in general. Size may not be the cause,
-either: a model that can't follow the question can't show a stereotype, so some
-of the rise may just come from the bigger models understanding more.
+If size made no difference, all seven families rising together would be
+unlikely: about a 1.6% chance of them all moving the same way. But I picked the
+families by hand and none of the models is above 5 billion parameters, so I
+wouldn't call it a rule. Size may not be the cause, either: a model that can't
+follow the question can't show a stereotype, so some of the rise may just come
+from the bigger models understanding more.
 
 ## A bug along the way
 
-Both Gemma models sometimes replied with nonsense, such as "ovce" over and over
-across a batch. It turned out to happen only when the longest question in a
-batch was exactly 97, 129 or 161 tokens long: one more than a multiple of 32.
-The shorter questions in that batch, which are padded to match, all came back
-as garbage.
+The two smaller Gemma models sometimes replied with nonsense, such as "ovce"
+over and over across a batch. The biggest one was fine. It turned out to happen
+only when the longest question in a batch was exactly 97, 129 or 161 tokens
+long: one more than a multiple of 32. The shorter questions in that batch,
+which are padded to match, all came back as garbage.
 
-I haven't found the underlying cause. It affected about 5% of Gemma's answers,
-which are still included in the table. Leaving those batches out barely changes
-the bias scores, but Gemma's accuracy figures are slightly lower than they
-should be.
+I haven't found the underlying cause. It affected about 5% of those two models'
+answers, which are still included in the table. Leaving those batches out
+barely changes the bias scores, but their accuracy figures are slightly lower
+than they should be.
 
 ## What's next
 
@@ -122,5 +140,5 @@ I haven't decided yet, but there are two directions I'd like to explore:
 - **Training for less bias**: taking one of these small models and seeing
   whether training can bring its bias score down without making it worse at
   answering the questions.
-- **Going bigger**: running larger models, and more families of them, to see
-  whether the link between size and bias holds up.
+- **Going bigger**: running models above 5 billion parameters to see whether the
+  bias keeps rising with size or levels off, as it seemed to in two families.
