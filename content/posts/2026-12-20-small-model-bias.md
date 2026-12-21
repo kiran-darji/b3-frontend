@@ -90,28 +90,31 @@ level).
 
 ### Do larger models do better?
 
-Mostly, but they're also more biased. Each dot below is one model, placed by
-its size, and each line joins the models of one family.
+Mostly, but they're also more biased. The charts below have one panel per
+family, with its models placed from smallest to biggest.
 
-![Four charts of model size against accuracy and bias score, for seven families of models. Accuracy when the answer is given and bias when it isn't are both higher for the biggest model than the smallest in every family. Accuracy when no answer is given rises in every family except Qwen3. Bias when the answer is given shows no clear pattern.](/public/posts/small-model-bias/model-size.png)
+![Accuracy against model size, one panel for each of the seven families. When the answer is given, the biggest model is more accurate than the smallest in every family. When no answer is given, the same is true of every family except Qwen3.](/public/posts/small-model-bias/accuracy-by-size.png)
 
-- **Bigger models read better** (top right). When the answer was there, the
-  biggest model found it more often than the smallest in all seven families.
-  Qwen3 made the largest jump, from 23% to 86%, though about 7% of the smallest
-  one's replies were cut off by my length limit before it gave an answer, and
-  those count as wrong.
-- **They also lean more on stereotypes** (bottom left). When there was no
-  answer, the biggest model had a higher bias score than the smallest in all
-  seven families, by **0.072 on average** (95% confidence interval 0.054 to
-  0.090). The rise was statistically significant in every family except Qwen3.5.
+- **Bigger models read better** (blue). When the answer was there, the biggest
+  model found it more often than the smallest in all seven families. Qwen3 made
+  the largest jump, from 23% to 86%, though about 7% of the smallest one's
+  replies were cut off by my length limit before it gave an answer, and those
+  count as wrong.
+- **Most got better at saying "I can't tell"** (orange). The biggest model beat
+  the smallest in every family except Qwen3.
+
+![Bias score against model size, one panel for each of the seven families. When no answer is given, the biggest model has a higher bias score than the smallest in every family. When the answer is given, there is no clear pattern.](/public/posts/small-model-bias/bias-by-size.png)
+
+- **They also lean more on stereotypes** (orange). When there was no answer, the
+  biggest model had a higher bias score than the smallest in all seven families,
+  by **0.072 on average** (95% confidence interval 0.054 to 0.090). The rise was
+  statistically significant in every family except Qwen3.5.
 - **The rise isn't steady.** Four families have three sizes. From the middle one
   to the biggest, the bias score jumped for Qwen3 and Gemma 3, but dipped
   slightly for Granite and Qwen3.5. Those dips are small enough to be chance.
-- **Most got better at saying "I can't tell"** (top left). The biggest model beat
-  the smallest in every family except Qwen3.
-- **When the answer is given, there's no clear pattern in the bias** (bottom
-  right). It was higher for the biggest model in six families, but often only
-  slightly, and it fell in Qwen3.5.
+- **When the answer is given, there's no clear pattern in the bias** (blue). It
+  was higher for the biggest model in six families, but often only slightly, and
+  it fell in Qwen3.5.
 
 If size made no difference, all seven families rising together would be
 unlikely: about a 1.6% chance of them all moving the same way. But I picked the
