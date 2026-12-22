@@ -95,7 +95,10 @@ fn TimelineEntry(job: &'static Job, row: Row, alongside: Option<&'static str>) -
                         .collect_view()}
                 </p>
             </div>
-            <ExpandingBody id=body_id open=is_open.into() html=job.html />
+            <ExpandingBody id=body_id open=is_open.into()>
+                // Rendered from Markdown at build time (build/).
+                <div class="prose" inner_html=job.html></div>
+            </ExpandingBody>
         </li>
     }
 }

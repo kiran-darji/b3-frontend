@@ -14,6 +14,19 @@ pub struct Post {
     pub tags: &'static [&'static str],
     /// Drafts only exist in debug builds (`just serve`).
     pub draft: bool,
+    /// The body, or for a tabbed post, the part above the tabs (may be
+    /// empty).
+    pub html: &'static str,
+    /// A tabbed post's sections (`tabs = true` in its header), one per `##`
+    /// heading. Empty for an ordinary post.
+    pub tabs: &'static [Tab],
+}
+
+/// One tab of a tabbed post.
+pub struct Tab {
+    /// The section's `##` heading, as plain text.
+    pub title: &'static str,
+    /// The section's body, without the heading.
     pub html: &'static str,
 }
 
@@ -44,6 +57,14 @@ mod tests {
     #[test]
     fn newest_first() {
         assert!(POSTS.windows(2).all(|pair| pair[0].date >= pair[1].date));
+    }
+
+    #[test]
+    fn tabs_have_titles_and_bodies() {
+        for tab in POSTS.iter().flat_map(|post| post.tabs) {
+            assert!(!tab.title.is_empty());
+            assert!(!tab.html.trim().is_empty(), "tab `{}` is empty", tab.title);
+        }
     }
 
     #[test]

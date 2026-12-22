@@ -72,15 +72,76 @@ pub fn check_name(what: &str, name: &str) -> Result<(), String> {
 /// (`##` becomes `<h3>`): each entry's own title is an `<h2>` on its page,
 /// so its sections must start at `<h3>` to sit under it in the outline.
 pub fn markdown_to_html(body: &str) -> String {
-    let options = Options::ENABLE_TABLES
-        | Options::ENABLE_FOOTNOTES
-        | Options::ENABLE_STRIKETHROUGH
-        | Options::ENABLE_TASKLISTS;
+    render(Parser::new_ext(body, OPTIONS))
+}
+
+/// One part of a body split at its `##` headings: the heading's text and
+/// the HTML of everything up to the next `##`.
+pub struct Section {
+    pub title: String,
+    pub html: String,
+}
+
+/// Render a Markdown body split at its `##` headings: the HTML before the
+/// first one (empty if it starts with one), then one [`Section`] per `##`,
+/// without the heading itself. Headings inside a section are shifted down a
+/// level as in [`markdown_to_html`]. Fails if there are no `##` headings, or
+/// one has no text.
+pub fn markdown_to_sections(body: &str) -> Result<(String, Vec<Section>), String> {
+    let mut intro = Vec::new();
+    let mut sections: Vec<(String, Vec<Event<'_>>)> = Vec::new();
+    let mut in_title = false;
+    for event in Parser::new_ext(body, OPTIONS) {
+        match event {
+            Event::Start(Tag::Heading {
+                level: HeadingLevel::H2,
+                ..
+            }) => {
+                in_title = true;
+                sections.push((String::new(), Vec::new()));
+            }
+            Event::End(TagEnd::Heading(HeadingLevel::H2)) => in_title = false,
+            // The title is plain text: formatting inside it is dropped.
+            Event::Text(text) | Event::Code(text) if in_title => {
+                if let Some((title, _)) = sections.last_mut() {
+                    title.push_str(&text);
+                }
+            }
+            _ if in_title => {}
+            event => match sections.last_mut() {
+                Some((_, events)) => events.push(event),
+                None => intro.push(event),
+            },
+        }
+    }
+    if sections.is_empty() {
+        return Err("`tabs = true` needs `##` headings to split the post at".into());
+    }
+    let sections = sections
+        .into_iter()
+        .map(|(title, events)| {
+            let title = title.trim().to_owned();
+            if title.is_empty() {
+                return Err("a `##` heading has no text to use as its tab's name".to_owned());
+            }
+            Ok(Section {
+                title,
+                html: render(events),
+            })
+        })
+        .collect::<Result<_, String>>()?;
+    Ok((render(intro), sections))
+}
+
+const OPTIONS: Options = Options::ENABLE_TABLES
+    .union(Options::ENABLE_FOOTNOTES)
+    .union(Options::ENABLE_STRIKETHROUGH)
+    .union(Options::ENABLE_TASKLISTS);
+
+/// HTML for Markdown events, with headings shifted down a level.
+fn render<'a>(events: impl IntoIterator<Item = Event<'a>>) -> String {
     let mut html = String::new();
-    html::push_html(
-        &mut html,
-        Parser::new_ext(body, options).map(demote_heading),
-    );
+    html::push_html(&mut html, events.into_iter().map(demote_heading));
     html
 }
 

@@ -4,6 +4,7 @@ date = 2026-12-20
 summary = "I ran eighteen small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned towards stereotypes, and in every family the biggest model leaned more than the smallest."
 tags = ["machine-learning", "llm", "bias", "kaggle", "python"]
 draft = true
+tabs = true
 +++
 
 When a question doesn't give enough information to answer it, does a language
