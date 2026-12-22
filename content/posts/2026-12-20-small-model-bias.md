@@ -73,7 +73,13 @@ answered.
 | Falcon-H1 0.5B | 30% | 40% | -0.001 |
 
 Scores in bold are statistically significant (different from 0 at the 5%
-level).
+level). To check, I used a bootstrap: draw a new set of question templates at
+random from the real ones, with repeats allowed, recompute the score, and do
+that 10,000 times. The spread of those scores shows how much the result could
+move with a different set of questions. A score counts as significant if 0
+falls outside the middle 95% of them. Whole templates are drawn rather than
+single questions, because the questions from one template are near-copies of
+each other.
 
 - **Fourteen of the eighteen lean towards the stereotype**, most of them only
   slightly.
