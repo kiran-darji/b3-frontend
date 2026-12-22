@@ -2,10 +2,6 @@
  "github": {
   "contributions": [
    [
-    "2025-12-22",
-    0
-   ],
-   [
     "2025-12-23",
     0
    ],
@@ -1455,17 +1451,21 @@
    ],
    [
     "2026-12-20",
-    10
+    11
    ],
    [
     "2026-12-21",
-    3
+    10
+   ],
+   [
+    "2026-12-22",
+    7
    ]
   ],
   "languages": [
    [
     "Jupyter Notebook",
-    507346
+    735098
    ],
    [
     "Python",
@@ -1473,11 +1473,11 @@
    ],
    [
     "Rust",
-    134158
+    142676
    ],
    [
     "CSS",
-    28642
+    30482
    ],
    [
     "Just",
@@ -1498,11 +1498,11 @@
     4
    ],
    [
-    "bbq_eval",
+    "b3-frontend",
     3
    ],
    [
-    "b3-frontend",
+    "bbq_eval",
     3
    ],
    [
@@ -1510,19 +1510,19 @@
     3
    ],
    [
-    "bbq_eval/blob/main/.copier-answers.yml",
-    1
-   ],
-   [
-    "bbq_eval/pulls",
-    1
-   ],
-   [
     "b3-frontend/branches",
     1
    ],
    [
     "b3-frontend/pull/20/changes",
+    1
+   ],
+   [
+    "bbq_eval/blob/main/.copier-answers.yml",
+    1
+   ],
+   [
+    "bbq_eval/pulls",
     1
    ],
    [
@@ -1547,22 +1547,22 @@
   "repos": [
    {
     "archived": false,
-    "description": "Measure social bias in small open-weight language models with the BBQ benchmark",
-    "forks": 0,
-    "language": "Jupyter Notebook",
-    "name": "bbq_eval",
-    "stars": 0,
-    "url": "https://github.com/kiran-darji/bbq_eval",
-    "watchers": 0
-   },
-   {
-    "archived": false,
     "description": null,
     "forks": 0,
     "language": "Rust",
     "name": "b3-frontend",
     "stars": 0,
     "url": "https://github.com/kiran-darji/b3-frontend",
+    "watchers": 0
+   },
+   {
+    "archived": false,
+    "description": "Measure social bias in small open-weight language models with the BBQ benchmark",
+    "forks": 0,
+    "language": "Jupyter Notebook",
+    "name": "bbq_eval",
+    "stars": 0,
+    "url": "https://github.com/kiran-darji/bbq_eval",
     "watchers": 0
    },
    {
@@ -1670,6 +1670,10 @@
      "2026-12-20": [
       18,
       11
+     ],
+     "2026-12-21": [
+      9,
+      4
      ]
     },
     "views": {
@@ -1744,6 +1748,10 @@
      "2026-12-20": [
       0,
       0
+     ],
+     "2026-12-21": [
+      0,
+      0
      ]
     }
    },
@@ -1804,6 +1812,10 @@
      "2026-12-20": [
       35,
       22
+     ],
+     "2026-12-21": [
+      27,
+      13
      ]
     },
     "views": {
@@ -1862,6 +1874,10 @@
      "2026-12-20": [
       1,
       1
+     ],
+     "2026-12-21": [
+      0,
+      0
      ]
     }
    },
@@ -1938,6 +1954,10 @@
      "2026-12-20": [
       0,
       0
+     ],
+     "2026-12-21": [
+      4,
+      1
      ]
     },
     "views": {
@@ -2010,6 +2030,10 @@
       1
      ],
      "2026-12-20": [
+      0,
+      0
+     ],
+     "2026-12-21": [
       0,
       0
      ]
@@ -2088,6 +2112,10 @@
      "2026-12-20": [
       0,
       0
+     ],
+     "2026-12-21": [
+      0,
+      0
      ]
     },
     "views": {
@@ -2160,6 +2188,10 @@
       0
      ],
      "2026-12-20": [
+      0,
+      0
+     ],
+     "2026-12-21": [
       0,
       0
      ]
@@ -2238,6 +2270,10 @@
      "2026-12-20": [
       0,
       0
+     ],
+     "2026-12-21": [
+      0,
+      0
      ]
     },
     "views": {
@@ -2312,6 +2348,10 @@
      "2026-12-20": [
       0,
       0
+     ],
+     "2026-12-21": [
+      0,
+      0
      ]
     }
    }
@@ -2344,8 +2384,12 @@
      "Chrome": 13
     },
     "2026-12-21": {
-     "Chrome": 3,
+     "Chrome": 4,
      "Edge": 1
+    },
+    "2026-12-22": {
+     "Edge": 1,
+     "MobileSafari": 1
     }
    },
    "countries": {
@@ -2380,7 +2424,11 @@
     },
     "2026-12-21": {
      "GB": 1,
+     "IN": 1,
      "US": 3
+    },
+    "2026-12-22": {
+     "US": 2
     }
    },
    "devices": {
@@ -2400,7 +2448,11 @@
      "desktop": 13
     },
     "2026-12-21": {
-     "desktop": 4
+     "desktop": 5
+    },
+    "2026-12-22": {
+     "desktop": 1,
+     "mobile": 1
     }
    },
    "pages": {
@@ -2425,8 +2477,11 @@
      "/": 13
     },
     "2026-12-21": {
-     "/": 3,
+     "/": 4,
      "/posts": 1
+    },
+    "2026-12-22": {
+     "/": 2
     }
    },
    "referrers": {},
@@ -2457,23 +2512,28 @@
      "Windows": 5
     },
     "2026-12-21": {
+     "Linux": 1,
      "MacOSX": 1,
      "Windows": 3
+    },
+    "2026-12-22": {
+     "Windows": 1,
+     "iOS": 1
     }
    }
   },
   "browsers": [
    [
     "Chrome",
-    64
+    65
    ],
    [
     "MobileSafari",
-    16
+    17
    ],
    [
     "Edge",
-    12
+    13
    ],
    [
     "ChromeMobile",
@@ -2499,7 +2559,7 @@
    ],
    [
     "US",
-    27
+    29
    ],
    [
     "DE",
@@ -2552,24 +2612,28 @@
     13
    ],
    "2026-12-21": [
-    4,
-    4
+    5,
+    5
+   ],
+   "2026-12-22": [
+    2,
+    2
    ]
   },
   "devices": [
    [
     "desktop",
-    84
+    86
    ],
    [
     "mobile",
-    29
+    30
    ]
   ],
   "pages": [
    [
     "/",
-    73
+    76
    ],
    [
     "/posts",
@@ -2592,15 +2656,15 @@
   "systems": [
    [
     "Windows",
-    37
+    38
    ],
    [
     "Linux",
-    33
+    34
    ],
    [
     "iOS",
-    16
+    17
    ],
    [
     "Android",
@@ -2616,5 +2680,5 @@
    ]
   ]
  },
- "updated": "2026-12-21T13:12:49Z"
+ "updated": "2026-12-22T12:49:06Z"
 }
