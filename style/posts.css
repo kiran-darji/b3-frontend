@@ -19,10 +19,86 @@
 }
 
 /* The body's open/close animation is in expand.css */
-.post-card .expand-body-inner > .prose {
+.post-card .post-body {
   margin-top: 1.25rem;
   padding-top: 1.25rem;
   border-top: 2px solid var(--color-border);
+}
+
+/* ------------------------------------------------------- tabbed posts */
+
+/* A tabbed post (components/post_tabs.rs): the text before its first
+   section, then a row of tabs, one per section, over the chosen section */
+.post-tabs {
+  margin-top: 1.5rem;
+}
+
+.post-body > .post-tabs:first-child {
+  margin-top: 0;
+}
+
+/* The tabs are pills, like the filter chips, so they still read as one
+   row when they wrap onto more on narrow screens. When "Next" scrolls back
+   up to them, they stop below the sticky banner. */
+.post-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--color-border);
+  scroll-margin-top: calc(var(--banner-inset) + var(--banner-height) + 1rem);
+}
+
+.post-tab {
+  padding: 0.25rem 0.85rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-tab:hover {
+  background: var(--color-accent-tint);
+}
+
+/* The chosen tab: filled with the accent colour */
+.post-tab[aria-selected="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-tint-strong);
+  font-weight: 600;
+}
+
+/* Focus rings: the pills keep their shape; a section gets a squared one */
+.post-tab:focus-visible,
+.post-tab-next:focus-visible,
+.post-tab-panel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.post-tab-panel:focus-visible {
+  outline-offset: 0.5rem;
+  border-radius: 2px;
+}
+
+/* Ends each section but the last: on to the next one */
+.post-tab-next {
+  display: block;
+  margin: 1.5rem 0 0 auto;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-tab-next:hover {
+  background: var(--color-accent-tint);
 }
 
 /* ------------------------------------------------------- post details */

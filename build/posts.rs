@@ -8,7 +8,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use crate::content;
+use crate::content::{self, Section};
 
 const DIR: &str = "content/posts";
 
@@ -23,6 +23,9 @@ struct FrontMatter {
     tags: Vec<String>,
     #[serde(default)]
     draft: bool,
+    /// Show each `##` section as a tab.
+    #[serde(default)]
+    tabs: bool,
 }
 
 struct Post {
@@ -33,7 +36,10 @@ struct Post {
     summary: String,
     tags: Vec<String>,
     draft: bool,
+    /// The whole body, or with `tabs`, the part before the first `##`.
     html: String,
+    /// With `tabs`: one per `##` section. Empty otherwise.
+    tabs: Vec<Section>,
 }
 
 /// Write `posts.rs`: the posts, newest first.
@@ -77,6 +83,12 @@ fn parse(path: &Path) -> Result<Post, String> {
         content::check_name("tag", tag)?;
     }
 
+    let (html, tabs) = if meta.tabs {
+        content::markdown_to_sections(&body)?
+    } else {
+        (content::markdown_to_html(&body), Vec::new())
+    };
+
     Ok(Post {
         slug: slug.to_owned(),
         title: meta.title,
@@ -84,7 +96,8 @@ fn parse(path: &Path) -> Result<Post, String> {
         summary: meta.summary,
         tags: meta.tags,
         draft: meta.draft,
-        html: content::markdown_to_html(&body),
+        html,
+        tabs,
     })
 }
 
@@ -94,9 +107,14 @@ fn generate(posts: &[Post]) -> String {
     let mut out = String::from("pub static POSTS: &[Post] = &[\n");
     for post in posts {
         let tags: Vec<String> = post.tags.iter().map(|tag| format!("{tag:?}")).collect();
+        let tabs: Vec<String> = post
+            .tabs
+            .iter()
+            .map(|tab| format!("Tab {{ title: {:?}, html: {:?} }}", tab.title, tab.html))
+            .collect();
         writeln!(
             out,
-            "    Post {{ slug: {:?}, title: {:?}, date: Date::new({}, {}, {}), summary: {:?}, tags: &[{}], draft: {}, html: {:?} }},",
+            "    Post {{ slug: {:?}, title: {:?}, date: Date::new({}, {}, {}), summary: {:?}, tags: &[{}], draft: {}, html: {:?}, tabs: &[{}] }},",
             post.slug,
             post.title,
             post.date.year,
@@ -106,6 +124,7 @@ fn generate(posts: &[Post]) -> String {
             tags.join(", "),
             post.draft,
             post.html,
+            tabs.join(", "),
         )
         .expect("write to String");
     }

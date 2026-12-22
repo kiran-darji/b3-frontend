@@ -5,6 +5,7 @@ use leptos::prelude::*;
 
 use crate::components::expanding_body::ExpandingBody;
 use crate::components::post_meta::PostMeta;
+use crate::components::post_tabs::PostTabs;
 use crate::posts::Post;
 
 /// `id` of a post's card: `post_<slug>`.
@@ -29,7 +30,8 @@ pub fn card_id(slug: &str) -> String {
 ///   open post stays open
 ///
 /// The body only loads the first time the post is opened (see
-/// [`ExpandingBody`]).
+/// [`ExpandingBody`]). A tabbed post shows its sections as tabs (see
+/// [`PostTabs`]) under the part before them.
 #[component]
 pub fn PostCard(
     post: &'static Post,
@@ -71,7 +73,15 @@ pub fn PostCard(
                 <PostMeta post=post />
                 <p class="post-card-summary">{post.summary}</p>
             </header>
-            <ExpandingBody id=body_id open=is_open.into() html=post.html />
+            <ExpandingBody id=body_id open=is_open.into()>
+                <div class="post-body">
+                    // Rendered from Markdown at build time (build/).
+                    {(!post.html.is_empty())
+                        .then(|| view! { <div class="prose" inner_html=post.html></div> })}
+                    {(!post.tabs.is_empty())
+                        .then(|| view! { <PostTabs id=card_id(post.slug) tabs=post.tabs /> })}
+                </div>
+            </ExpandingBody>
         </article>
     }
 }

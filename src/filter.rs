@@ -126,6 +126,7 @@ mod tests {
             tags,
             draft: false,
             html: "",
+            tabs: &[],
         }
     }
 

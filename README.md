@@ -40,7 +40,7 @@ src/main.rs             # wasm entry point, mounts App to <body>
 src/lib.rs              # module list
 src/site.rs             # site content: name, nav links, profile, bio, links
 src/app.rs              # root component: router, page shell, routes
-src/components/         # UI pieces: banner, profile, post card and details,
+src/components/         # UI pieces: banner, profile, post card, details and tabs,
                         #   calendar, charts, filters/ (the posts filter controls)
 src/pages/              # one module per route (home, posts, career, analytics,
                         #   not found)
@@ -83,12 +83,18 @@ date = 2026-12-20            # must match the date in the file name
 summary = "One or two sentences for the posts list (plain text)."
 tags = ["electronics"]       # optional; lowercase letters, digits and hyphens
 draft = true                 # optional: shown in `just serve`, left out of releases
+tabs = true                  # optional: show each `##` section as a tab
 +++
 
 The body, in Markdown. Start sections at `##`: the build shifts headings down a
 level (`##` becomes <h3>) so they sit under the post's title.
 ```
 
+- **Tabs**: for a long post, `tabs = true` shows one `##` section at a time.
+  The text before the first `##` stays above the tabs, each `##` heading
+  becomes a tab's name (as plain text), and each section ends with a button
+  to the next. Sections start at `###` inside a tab. The build fails if a
+  tabbed post has no `##` headings.
 - **Images**: put them in `public/posts/<slug>/` and link with
   `![Alt text](/public/posts/<slug>/photo.jpg)`.
 - **Preview**: `just serve` rebuilds when a post changes, drafts included.
