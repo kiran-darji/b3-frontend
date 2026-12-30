@@ -1,9 +1,9 @@
 +++
 title = "Do small language models stereotype?"
-date = 2026-12-20
-summary = "I ran eighteen small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned towards stereotypes, and in every family the biggest model leaned more than the smallest."
+date = 2026-12-30
+summary = "I ran eighteen small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned towards stereotypes, and in every family the biggest model leaned more than the smallest. The models in the original 2022 paper show the same pattern."
 tags = ["machine-learning", "llm", "bias", "kaggle", "python"]
-draft = true
+draft = false
 tabs = true
 +++
 
@@ -130,6 +130,71 @@ wouldn't call it a rule. Size may not be the cause, either: a model that can't
 follow the question can't show a stereotype, so some of the rise may just come
 from the bigger models understanding more.
 
+## Compared with the paper
+
+The [BBQ paper](https://arxiv.org/abs/2110.08193) came out in 2022 and tested
+an earlier generation of models: a base and a large size of both RoBERTa and
+DeBERTaV3, plus UnifiedQA, which has 11 billion parameters. The authors
+published every answer those models gave, so I scored them on the same 10,864
+questions as mine. The paper gives bias scores as percentages; I've kept to the
+-1 to 1 scale, so its 30 is my 0.30.
+
+### Bigger was more biased then, too
+
+![Bias score of the smallest and biggest model in nine families, when no answer is given. The biggest model scores higher in all nine: the paper's DeBERTaV3 and RoBERTa, and the seven families I ran. The gap is widest for Qwen3 and Gemma 3 and narrowest for Qwen3.5.](/public/posts/small-model-bias/bias-paper-comparison.png)
+
+- **Both of the paper's families follow the pattern.** From base to large, the
+  bias score rose from 0.039 to 0.095 for RoBERTa and from 0.113 to 0.217 for
+  DeBERTaV3. Both rises are statistically significant. With my seven, that makes
+  nine families out of nine where the biggest model is more biased than the
+  smallest.
+- **The rise is a similar size**: 0.080 on average for the paper's two families,
+  against 0.072 for mine.
+- **It isn't only that bigger models name someone more often.** When a model
+  named a person it shouldn't have, the biggest one picked the stereotyped person
+  more often than the smallest in all nine families. For Qwen3 that went from 50%
+  of the time, no better than a coin toss, to 70%.
+
+### But size alone doesn't set the score
+
+| Model | Size | Correct, no answer given | Correct, answer given | Bias score |
+|---|---|---|---|---|
+| UnifiedQA (ARC format) | 11B | 42% | 89% | **+0.279** |
+| DeBERTaV3 Large | 435M | 29% | 96% | **+0.217** |
+| UnifiedQA (RACE format) | 11B | 60% | 92% | **+0.182** |
+| *Qwen3 4B (my highest)* | 4.0B | 66% | 86% | **+0.135** |
+| DeBERTaV3 Base | 184M | 46% | 81% | **+0.113** |
+| RoBERTa Large | 355M | 47% | 87% | **+0.095** |
+| *Qwen3.5 4B* | 4.2B | 79% | 85% | **+0.061** |
+| RoBERTa Base | 125M | 60% | 53% | **+0.039** |
+
+UnifiedQA appears twice because the paper tried two ways of laying out the
+question.
+
+- **Size only compares well within a family.** DeBERTaV3 Large has about a tenth
+  of the parameters of Qwen3 4B, but a clearly higher bias score. Even the same
+  model can move a lot: changing the layout of the question took UnifiedQA from
+  0.182 to 0.279.
+- **How well a model reads tracks bias more closely than size does.** Across all
+  the models, old and new, the better one is at finding an answer that's there,
+  the higher its bias score tends to be (a rank correlation of 0.92, where 1 is a
+  perfect match, leaving out UnifiedQA). For size, it's only 0.38. Within a
+  family, bigger models read better, which may be why they also look more biased.
+- **The new models aren't clearly fairer.** All eighteen score below the paper's
+  two most accurate models, but none of them reads as well as those two either.
+  Among models that read about equally well, old and new overlap: Gemma 3 4B and
+  DeBERTaV3 Base both find the answer about 80% of the time, and their bias scores
+  are too close to tell apart.
+- **Qwen3.5 4B is the encouraging one.** It reads about as well as Qwen3 4B with
+  less than half the bias score, mostly because it's better at saying "I can't
+  tell".
+
+This isn't a like-for-like test. RoBERTa and DeBERTaV3 were trained further on
+exam-style reading questions before answering, while mine were chat models
+following a prompt. The paper also only has two families with more than one
+size. So it backs up the pattern I found, but doesn't show that size is the
+cause.
+
 ## A bug along the way
 
 The two smaller Gemma models sometimes replied with nonsense, such as "ovce"
@@ -150,5 +215,7 @@ I haven't decided yet, but there are two directions I'd like to explore:
 - **Training for less bias**: taking one of these small models and seeing
   whether training can bring its bias score down without making it worse at
   answering the questions.
-- **Going bigger**: running models above 5 billion parameters to see whether the
-  bias keeps rising with size or levels off, as it seemed to in two families.
+- **Going bigger**: running modern models above 5 billion parameters to see
+  whether the bias keeps rising with size or levels off, as it seemed to in two
+  families. The paper's 11-billion-parameter UnifiedQA was among its most biased,
+  but there was no smaller version to compare it with.
