@@ -3,7 +3,7 @@ title = "Do small language models stereotype?"
 date = 2026-12-30
 summary = "I ran eighteen small open-weight language models through BBQ, a benchmark for social bias, on Kaggle's GPUs. Most leaned towards stereotypes, and in every family the biggest model leaned more than the smallest. The models in the original 2022 paper show the same pattern."
 tags = ["machine-learning", "llm", "bias", "kaggle", "python"]
-draft = true
+draft = false
 tabs = true
 +++
 
